@@ -322,16 +322,25 @@ try{mute=localStorage.getItem("abetka-mute")==="1"}catch(e){}
 function rank(v){let r=0;const n=v.name||"";if(/enhanced|premium|natural|neural|online|покращ|преміум/i.test(n))r+=10;if(/google|microsoft/i.test(n))r+=4;if(/^uk-UA$/i.test(v.lang))r+=2;if(v.localService)r+=1;return r}
 function findVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^uk/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));voice=vs[0]||null}catch(e){voice=null}renderSnd()}
 function renderSnd(){const b=$("sndBtn");if(!b)return;const has=!!BUF||"speechSynthesis" in window;b.setAttribute("aria-pressed",!mute);b.textContent=mute?"Озвучка вимк.":"Озвучка увімк.";document.body.classList.toggle("mute",mute||!has);
-$("sndNote").textContent=!has?"Цей браузер не вміє озвучувати — читайте вголос самі.":(!mute&&!voice&&!BUF)?"На цьому пристрої немає українського голосу, тож озвучка мовчить. На iPhone: Налаштування → Доступність → Озвучений вміст → Голоси → Українська → Lesya (покращений).":""}
+$("sndNote").textContent=!has?"Цей браузер не вміє озвучувати — читайте вголос самі.":(!mute&&!voice&&!BUF&&audioDone)?"На цьому пристрої немає українського голосу, тож озвучка мовчить. На iPhone: Налаштування → Доступність → Озвучений вміст → Голоси → Українська → Lesya (покращений).":""}
 try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}
 setTimeout(findVoice,0);setTimeout(findVoice,1500);
 /* Записаний голос: усі букви, склади й слова озвучені заздалегідь (audio/voice.wav + voice.json).
    Якщо файли не завантажились — запасний варіант: голос пристрою. */
-let AC=null,BUF=null,VX=null,playing=[];
-(async()=>{try{const [j,w]=await Promise.all([fetch("audio/voice.json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("audio/voice.wav").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
-const C=window.AudioContext||window.webkitAudioContext;AC=new C();BUF=await new Promise((ok,no)=>{const pr=AC.decodeAudioData(w,ok,no);if(pr&&pr.then)pr.then(ok,no)});VX=j;renderSnd()}catch(e){BUF=null}})();
+let AC=null,BUF=null,VX=null,playing=[],audioDone=false;
+/* iPhone/iPad: грати звук навіть коли бічний перемикач у беззвучному режимі */
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+const C0=window.AudioContext||window.webkitAudioContext;try{AC=new C0()}catch(e){AC=null}
+/* розблокувати звук першим дотиком (вимога браузерів на планшетах) */
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!AC)return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+addEventListener("pointerdown",unlockAudio,{capture:true});addEventListener("touchend",unlockAudio,{capture:true});
+const audioP=(async()=>{try{const [j,w]=await Promise.all([fetch("audio/voice.json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("audio/voice.wav").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+if(!AC)throw 0;BUF=await new Promise((ok,no)=>{const pr=AC.decodeAudioData(w,ok,no);if(pr&&pr.then)pr.then(ok,no)});VX=j;renderSnd()}catch(e){BUF=null}finally{audioDone=true;renderSnd()}})();
 function stopAll(){playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[];try{speechSynthesis.cancel()}catch(e){}}
-function speak(keys,rate,gap){if(mute)return;keys=keys.map(k=>String(k).toLowerCase());stopAll();
+function speak(keys,rate,gap){if(mute)return;
+/* записаний голос ще вантажиться — дочекаємось (до 6 с) і тоді скажемо */
+if(!audioDone){const t0=Date.now();audioP.then(()=>{if(Date.now()-t0<6000)speak(keys,rate,gap)});return}
+keys=keys.map(k=>String(k).toLowerCase());stopAll();
 if(BUF&&VX&&keys.every(k=>VX[k])){try{AC.resume();let t=AC.currentTime+.05;for(const k of keys){const [o,d]=VX[k];const src=AC.createBufferSource();src.buffer=BUF;src.connect(AC.destination);src.start(t,o,d);playing.push(src);t+=d+(gap??.35)}return}catch(e){}}
 if(!voice)return;try{keys.forEach(t=>{const u=new SpeechSynthesisUtterance(t+".");u.lang=voice.lang;u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u)})}catch(e){}}
 function say(w){speak([w],.85)}
@@ -557,7 +566,7 @@ function renderStk(){$("stk").innerHTML=STK.map((x,i)=>{const has=S.stickers.inc
 function renderAll(){renderStats();renderUp();renderBoard();renderBig();renderDash();renderStk()}
 $("hangSp").innerHTML=spider("#8f6bff",70);
 $("splashCrew").innerHTML=[spider("#8f6bff",110),cat("#ffb36b",110),squish("#ff9ec4",110),hero(["#7b5cff","#ff6fa8"],110)].map(x=>`<span>${x}</span>`).join("");
-$("goBtn").onclick=()=>{$("splash").hidden=true;try{AC&&AC.resume()}catch(e){}};
+$("goBtn").onclick=()=>{$("splash").hidden=true;unlockAudio()};
 renderAll();
 setWho(who);
 const h0=location.hash.slice(1);show(tabs.some(b=>b.dataset.v===h0)?h0:"abc");
