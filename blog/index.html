@@ -151,7 +151,7 @@ details.dad[open] summary::before{content:"▾ "}
       <div class="stat"><b id="sDone">0/6</b><span>місій</span></div>
     </div>
     <div class="tools">
-      <a class="pill" href="../">🔤 Абетка</a>
+      <a class="pill" href="../" data-go="hub">🏠 Школа</a>
       <button class="pill" id="mapBtn">🗺️ Мапа</button>
       <button class="pill" id="sndBtn" aria-pressed="true">🔊 Голос</button>
       <button class="pill" id="liveBtn" aria-pressed="true">Разом онлайн ✓</button>
@@ -378,13 +378,19 @@ function renderLive(){const b=$("liveBtn");b.setAttribute("aria-pressed",LIVE);b
 if(!LIVE){n.textContent="";return}if(!online){n.textContent=window.mqtt?"Підключаюсь до зв’язку…":"Немає зв’язку з сервером — уроки працюють, але без «Разом».";return}
 const k=peers.size+1;n.innerHTML=k>1?`<b>● Разом: ${k} пристрої на зв’язку.</b> Що натискає Аріна, ви бачите в себе, і навпаки.`:"Разом увімкнено. Коли Аріна відкриє цю сторінку на планшеті, ви побачите її натискання."}
 $("liveBtn").onclick=()=>{LIVE=!LIVE;try{localStorage.setItem("abetka-live",LIVE?"1":"0")}catch(e){}pub("here/"+ME,{live:LIVE});if(LIVE)broadcast(false);renderLive()};
-function onMsg(topic,buf){const t=topic.slice(T.length);let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
+function onMsg(topic,buf,pk){if(topic===NAVT)return onNav(buf,pk);const t=topic.slice(T.length);let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
 if(t.startsWith("here/")){const id=t.slice(5);if(id===ME)return;const b=peers.size;if(d.live===true)peers.add(id);else peers.delete(id);if(LIVE&&peers.size>b)broadcast(false);renderLive();return}
 if(t==="state"&&LIVE&&d.from!==ME&&typeof d.s==="number"){if(d.s<seq||(d.s===seq&&String(d.from)<ME))return;seq=d.s;const was=ST.ms.say;apply(d.st);if(ST.ms.say===1&&was!==1)countdown();
 const c=view.querySelector(".card");if(c){c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}}
+
+/* ---------- перехід між заняттями разом ---------- */
+const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="blog",NAVP={hub:"../",abetka:"../abetka/",blog:"../blog/"};
+function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
+function onNav(buf,pk){if(!LIVE||(pk&&pk.retain))return;let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}if(!d||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to]}
 function connect(i){if(!window.mqtt){renderLive();return}
 try{mq=mqtt.connect(BROKERS[i%BROKERS.length],{clientId:"blog-"+ME,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,will:{topic:T+"here/"+ME,payload:"",qos:0,retain:true}})}catch(e){return setTimeout(()=>connect(i+1),2000)}
-let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe(T+"#");pub("here/"+ME,{live:LIVE});renderLive()});
+let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe([T+"#",NAVT]);pub("here/"+ME,{live:LIVE});renderLive()});
 mq.on("message",onMsg);mq.on("close",()=>{online=false;renderLive()});mq.on("error",()=>{});
 setTimeout(()=>{if(!ever){try{mq.end(true)}catch(e){}connect(i+1)}},9000)}
 addEventListener("pagehide",()=>{if(mq&&online)try{mq.publish(T+"here/"+ME,"",{retain:true})}catch(e){}});
