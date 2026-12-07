@@ -64,7 +64,7 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
     <a class="subj c1" href="abetka/" data-go="abetka">
       <div class="art" aria-hidden="true"><span class="v">А</span><span class="c">Б</span><span id="a1"></span></div>
       <span class="t">Абетка-пригода</span>
-      <span class="d">Букви за букварем, склади, читаємо слова й збираємо наліпки.</span>
+      <span class="d">Букви за букварем, склади, слова, а далі — речення й перша книжечка.</span>
       <span class="prog" id="pAbetka">Почати ▶</span>
     </a>
     <a class="subj c2" href="blog/" data-go="blog">
@@ -106,13 +106,13 @@ $("crew").innerHTML=[spider("#8f6bff",96),cat("#ffb36b",96),squish("#ff9ec4",96)
 $("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=hero(["#2fb3a3","#ffcf3f"],86);$("a3").innerHTML=spider("#43c59e",80);$("a4").innerHTML=squish("#b39dff",80);
 {const h=new Date().getHours();$("hello").textContent=(h<5?"Добраніч":h<12?"Доброго ранку":h<18?"Привіт":"Добрий вечір")+", Аріно! Обирай, чим займемось сьогодні."}
 /* прогрес з предметів (зберігається на цьому пристрої й синхронізується всередині предмета) */
-try{const a=JSON.parse(localStorage.getItem("abetka-state")||"null");if(a&&(a.stars||0)>0)$("pAbetka").textContent=`⭐ ${a.stars} зірочок · ${(a.stickers||[]).length} наліпок`}catch(e){}
+try{const a=JSON.parse(localStorage.getItem("abetka-state")||"null"),a2=JSON.parse(localStorage.getItem("abetka2-state")||"null");const d2=a2&&Array.isArray(a2.done)?a2.done.length:0;if(d2)$("pAbetka").textContent=`Блок 2 · ${d2}/6 місій`;else if(a&&(a.stars||0)>0)$("pAbetka").textContent=`⭐ ${a.stars} зірочок · ${(a.stickers||[]).length} наліпок`}catch(e){}
 try{const b1=JSON.parse(localStorage.getItem("blog-state")||"null"),b2=JSON.parse(localStorage.getItem("blog2-state")||"null");const d1=b1&&Array.isArray(b1.done)?b1.done.length:0,d2=b2&&Array.isArray(b2.done)?b2.done.length:0;if(d1||d2)$("pBlog").textContent=d2?`Блок 2 · ${d2}/6 місій`:`Блок 1 · ${d1}/6 місій`}catch(e){}
 
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"hub/",NAVT=ROOT+"nav",ME=newId(),PAGE="hub";
-const NAVP={hub:"./",abetka:"abetka/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/"};
+const NAVP={hub:"./",abetka:"abetka/",abetka1:"abetka/b1/",abetka2:"abetka/b2/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}

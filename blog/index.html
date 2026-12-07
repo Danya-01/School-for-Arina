@@ -111,7 +111,7 @@ try{const b=JSON.parse(localStorage.getItem("blog2-state")||"null");const d=b&&A
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"bloglist/",NAVT=ROOT+"nav",ME=newId(),PAGE="blog";
-const NAVP={hub:"../",abetka:"../abetka/",blog:"./",blog1:"b1/",blog2:"b2/"};
+const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"./",blog1:"b1/",blog2:"b2/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}

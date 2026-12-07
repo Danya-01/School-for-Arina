@@ -385,7 +385,7 @@ if(t==="state"&&LIVE&&d.from!==ME&&typeof d.s==="number"){if(d.s<seq||(d.s===seq
 const c=view.querySelector(".card");if(c){c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}}
 
 /* ---------- перехід між заняттями разом ---------- */
-const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="blog1",NAVP={hub:"../../",abetka:"../../abetka/",blog:"../",blog1:"../b1/",blog2:"../b2/"};
+const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="blog1",NAVP={hub:"../../",abetka:"../../abetka/",abetka1:"../../abetka/b1/",abetka2:"../../abetka/b2/",blog:"../../blog/",blog1:"../../blog/b1/",blog2:"../../blog/b2/"};
 function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
 function onNav(buf,pk){if(!LIVE||(pk&&pk.retain))return;let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}if(!d||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to]}

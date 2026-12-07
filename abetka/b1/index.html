@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Абетка-пригода для Аріни</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  дитяча, тепла, яскрава, але спокійна для читання
+   IDEA   шкільна магнітна абетка: голосні червоні, приголосні сині, як у букварі
+   PICTURE велика картка букви з малюнком і словом по складах; поруч дошка з усіма 33 буквами
+   COLOUR соняшниково-жовта смуга, біле поле, червоний для голосних, синій для приголосних, зелений для успіху
+   TYPE   Rubik 800 для букв, Nunito для тексту
+   LAYOUT ноутбук: картка ліворуч, дошка праворуч; телефон: картка, потім дошка */
+:root{color-scheme:light;--bg:#fbf5ff;--card:#ffffff;--ink:#2b2340;--soft:#7a6f93;--sun:#ffe3f1;--sunInk:#4a2a6b;--vow:#e5486b;--con:#3f6fe0;--sign:#8a84a0;--ok:#22a565;--line:#f0e4f7;--star:#ffb400;--lav:#efe6ff;--mint:#dff7ec}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle,#efe2fb 1.6px,transparent 1.8px) 0 0/24px 24px;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--con);outline-offset:2px}
+.top{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffe0f0 0%,#efe3ff 55%,#dff4ff 100%);color:var(--sunInk);padding:22px max(4vw,16px) 0}
+.topin{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+h1 .sign{display:block;font:700 clamp(26px,3.6vw,34px)/1.1 Caveat,cursive;letter-spacing:0;margin-top:4px;transform:rotate(-2deg);transform-origin:left}
+h1{font:800 clamp(32px,5vw,48px)/1.05 Rubik,sans-serif;margin:0;letter-spacing:-.02em}
+.sub{margin:4px 0 0;font-weight:700;opacity:.8}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.75);border-radius:18px;padding:8px 16px;text-align:center;min-width:92px}
+.stat b{display:block;font:800 28px/1.1 Rubik,sans-serif;white-space:nowrap}
+.stat span{font-size:14px;font-weight:700}
+.who{display:flex;gap:6px;align-items:center;font-weight:800;font-size:15px}
+.who button{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:800;min-height:44px}
+.who button[aria-pressed=true]{background:var(--sunInk);color:#fff}
+nav{max-width:1180px;margin:18px auto 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;padding:12px 20px;border-radius:18px 18px 0 0;font-weight:800;font-size:17px;min-height:48px;background:rgba(255,255,255,.55)}
+nav button[aria-selected=true]{background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.view{display:none}.view.on{display:block}
+.abc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;align-items:start}
+.card{background:var(--card);border-radius:28px;padding:24px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(60,40,0,.35)}
+.big{position:sticky;top:12px;text-align:center}
+.bigL{font:800 clamp(96px,16vw,150px)/1 Rubik,sans-serif;letter-spacing:-.02em}
+.bigL small{font-size:.55em;margin-left:.08em}
+.pic{font-size:clamp(84px,13vw,120px);line-height:1.1;margin:8px 0;filter:drop-shadow(0 8px 0 rgba(0,0,0,.08))}
+.word{font:700 clamp(30px,4.5vw,40px)/1.2 Rubik,sans-serif;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.word i{font-style:normal;color:var(--soft);padding:0 2px}
+.hint{color:var(--soft);font-size:15px;margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.btn{min-height:52px;padding:10px 20px;border-radius:16px;font-weight:800;font-size:18px;background:var(--lav)}
+.btn.main{background:var(--con);color:#fff}
+.btn.good{background:var(--ok);color:#fff}
+.btn:active{transform:translateY(2px)}
+.v{color:var(--vow)}.c{color:var(--con)}.s{color:var(--sign)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.tile{aspect-ratio:1;border-radius:18px;background:var(--card);font:800 34px/1 Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 3px 0 var(--line)}
+.tile[aria-current=true]{outline:4px solid var(--sunInk);outline-offset:-4px;background:#fff0f8}
+.stars{font-size:12px;letter-spacing:1px;color:var(--line);line-height:1}
+.stars .on{color:var(--star)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 2px 0;font-weight:700;font-size:15px;color:var(--soft)}
+.legend b{font-family:Rubik;font-size:20px}
+.game{max-width:760px;margin:0 auto;text-align:center}
+.prog{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 18px}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.q{font:700 clamp(30px,5vw,44px)/1.2 Rubik,sans-serif;margin:6px 0}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{min-height:96px;border-radius:22px;background:var(--card);font:800 54px/1 Rubik,sans-serif;box-shadow:0 4px 0 var(--line)}
+.opt.right{background:var(--ok);color:#fff;box-shadow:none}
+.opt.wrong{opacity:.35}
+.msg{min-height:32px;font-weight:800;font-size:20px;margin-top:14px}
+.seq{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.seq span{width:clamp(56px,13vw,84px);aspect-ratio:1;display:grid;place-items:center;border-radius:18px;background:var(--card);font:800 clamp(34px,7vw,50px)/1 Rubik,sans-serif;box-shadow:0 3px 0 var(--line)}
+.seq span.gap{background:#fff0f8;border:3px dashed var(--sunInk)}
+.syl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0}
+.syl button{min-width:96px;min-height:84px;padding:8px 18px;border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--line);font:800 clamp(36px,6vw,52px)/1 Rubik,sans-serif;letter-spacing:.02em}
+.syl button.read{background:var(--mint);box-shadow:0 4px 0 var(--ok)}
+.reveal{font-size:110px;line-height:1.1;height:130px;transition:opacity .4s,transform .4s}
+.reveal.hide{opacity:0;transform:scale(.6)}
+.done{padding:20px 0}
+.done .q{font-size:clamp(34px,6vw,52px)}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.burst i{position:absolute;top:-20px;width:14px;height:14px;border-radius:4px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.burst{display:none}.prog i,.reveal{transition:none}}
+.dash{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start}
+.mast{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.m{border-radius:14px;padding:8px 4px;text-align:center;font:800 28px/1.1 Rubik,sans-serif}
+.m small{display:block;font:700 13px/1.2 Nunito,sans-serif;color:var(--soft)}
+.m0{background:#f6f1fb}.m1{background:#fff1c9}.m2{background:#ffe08a}.m3{background:#bdeccf}
+h2{font:800 26px/1.15 Rubik,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.note{color:var(--soft);font-size:15px;margin:0 0 14px}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.log .d{color:var(--soft);font-size:14px;white-space:nowrap}
+.log .n{font-weight:800;white-space:nowrap}
+.tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
+.sync{font-size:14px;color:var(--soft);margin-top:14px}
+.empty{color:var(--soft);padding:12px 0}
+@media (max-width:760px){.abc,.dash{grid-template-columns:minmax(0,1fr)}.big{position:static}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.topin{flex-direction:column;align-items:flex-start}.stat{min-width:0;flex:1}.stats{width:100%}.board{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}.tile{font-size:28px;border-radius:14px}nav button{padding:10px 14px;font-size:16px}.card{padding:18px;border-radius:22px}}
+</style>
+</head>
+<style>
+.school{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:18px;padding:16px 20px}
+.school label{font-weight:800;font-size:18px}
+.school select{font:800 22px Rubik,sans-serif;min-height:48px;padding:4px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.school p{margin:0;flex-basis:100%;color:var(--soft);font-size:15px}
+.part{font:800 17px/1 Rubik,sans-serif;color:var(--soft);margin:18px 2px 10px}
+.part:first-child{margin-top:0}
+.tile.later{opacity:.38}
+.tile.extra{font-size:24px}
+.wbox{font:800 clamp(40px,8vw,64px)/1.1 Rubik,sans-serif;display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:10px 0}
+.wbox span.hole{min-width:.8em;border-bottom:5px solid var(--sunInk);color:var(--sunInk)}
+.src{font-size:14px;color:var(--soft);margin:10px 2px 0}
+body.mute .snd{display:none}
+.liveNote{color:var(--ink)}
+.hang{position:absolute;right:max(3vw,10px);top:0;display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3.2s ease-in-out infinite;pointer-events:none}
+.hang i{display:block;width:2px;height:46px;background:#b8a6d6}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.crew{display:flex;align-items:flex-end;gap:2px}
+.crew svg{filter:drop-shadow(0 4px 0 rgba(74,42,107,.08))}
+.ghead{display:flex;align-items:center;justify-content:center;gap:10px}
+.ghead h2{margin:0}
+.track{position:relative;height:56px;margin:6px 0 14px}
+.track .tl{position:absolute;left:24px;right:30px;top:34px;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.track .tl i{display:block;height:100%;background:linear-gradient(90deg,#c9b5ff,#ff9ec4);border-radius:99px;transition:width .5s}
+.track .run{position:absolute;top:0;transform:translateX(-50%);transition:left .5s;margin-left:24px}
+.track .goal{position:absolute;right:0;top:4px}
+.readw{font:800 clamp(52px,10vw,86px)/1.1 Rubik,sans-serif;letter-spacing:.04em;margin:10px 0 4px;display:flex;justify-content:center;flex-wrap:wrap;gap:0 4px}
+.readw i{font-style:normal;color:var(--soft);padding:0 4px}
+.opts.pics .opt{font-size:64px;min-height:110px}
+.sticker{display:inline-block;padding:10px 14px;border-radius:24px;background:var(--lav);margin-top:6px}
+.sticker b{display:block;font:800 18px Rubik,sans-serif;margin-top:4px}
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.stk div{background:var(--card);border-radius:22px;padding:12px 8px;text-align:center;box-shadow:0 3px 0 var(--line);font-weight:800;font-size:15px}
+.stk div.no svg{filter:grayscale(1) brightness(1.6);opacity:.35}
+.stk div.no span{color:var(--soft)}
+.splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:linear-gradient(150deg,#ffe0f0,#efe3ff 50%,#dff4ff);overflow:auto}
+.splash[hidden]{display:none}
+.splashIn{text-align:center;max-width:640px}
+.splash h1{font-size:clamp(40px,8vw,64px);color:var(--sunInk)}
+.splash p{font-size:20px;font-weight:800;color:var(--sunInk);opacity:.85}
+.splash .crew{justify-content:center;flex-wrap:wrap;margin:10px 0 6px}
+.splash .crew span{animation:bob 2.4s ease-in-out infinite}
+.splash .crew span:nth-child(2){animation-delay:.3s}.splash .crew span:nth-child(3){animation-delay:.6s}.splash .crew span:nth-child(4){animation-delay:.9s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.go{font:800 28px Rubik,sans-serif;padding:16px 44px;border-radius:999px;background:var(--sunInk);color:#fff;margin-top:14px;box-shadow:0 6px 0 #2f1a46}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #2f1a46}
+@media (prefers-reduced-motion:reduce){.hang,.splash .crew span{animation:none}}
+@media (max-width:600px){.hang{display:none}}
+.liveNote b{color:var(--ok)}
+.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--ok)}100%{box-shadow:0 0 0 14px transparent}}
+#liveBtn[aria-pressed=true]{background:var(--ok);color:#fff}
+#sndBtn[aria-pressed=true]{background:rgba(255,255,255,.75);color:inherit;box-shadow:inset 0 0 0 2px var(--ok)}
+.sndNote{max-width:1180px;margin:14px auto 0;padding:0 max(4vw,16px);font-weight:700;color:var(--soft);font-size:15px}
+.sndNote:empty{display:none}
+</style>
+<body>
+<div class="splash" id="splash"><div class="splashIn">
+  <div class="crew" id="splashCrew"></div>
+  <h1>Абетка-пригода</h1>
+  <p>Аріно, котики, павучки й кубики-герої вже чекають на тебе!</p>
+  <button class="go" id="goBtn">Грати! ▶</button>
+</div></div>
+<header class="top">
+  <div class="hang" aria-hidden="true"><i></i><span id="hangSp"></span></div>
+  <div class="topin">
+    <div>
+      <h1>Абетка-пригода <span class="sign">для Аріни від тата ♥</span></h1>
+      <p class="sub"><span id="hello">Привіт, Аріно!</span> Граємо за букварем Пономарьової, 1 клас</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sStars">0</b><span>зірочок</span></div>
+      <div class="stat"><b id="sKnown">0/33</b><span>букв вивчено</span></div>
+      <div class="stat"><b id="sDays">0</b><span>днів занять</span></div>
+    </div>
+    <div class="who" role="group" aria-label="Хто займається">Займається:
+      <button id="whoDad" aria-pressed="true">Тато</button>
+      <button id="whoMom" aria-pressed="false">Мама</button>
+    </div>
+    <div class="who"><a class="pill" href="../../" data-go="hub" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:800;min-height:44px;color:inherit;text-decoration:none">🏠 Школа</a><a href="../" data-go="abetka" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:800;min-height:44px;color:inherit;text-decoration:none">🔤 Блоки</a><button id="sndBtn" aria-pressed="true">Озвучка увімк.</button><button id="liveBtn" aria-pressed="false">Разом онлайн</button></div>
+  </div>
+  <nav role="tablist" aria-label="Розділи">
+    <button role="tab" data-v="abc" aria-selected="true">Абетка</button>
+    <button role="tab" data-v="find" aria-selected="false">Прочитай і знайди</button>
+    <button role="tab" data-v="syl" aria-selected="false">Читаємо склади</button>
+    <button role="tab" data-v="gap" aria-selected="false">Яка буква загубилась?</button>
+    <button role="tab" data-v="stk" aria-selected="false">Наліпки</button>
+    <button role="tab" data-v="dash" aria-selected="false">Успіхи</button>
+  </nav>
+</header>
+<p class="sndNote" id="sndNote" role="status"></p>
+<p class="sndNote liveNote" id="liveNote" role="status"></p>
+
+<main>
+  <section class="view on" id="v-abc">
+    <div class="card school">
+      <label for="upTo">У школі вже вивчили до букви</label>
+      <select id="upTo"></select>
+      <p id="upNote">Ігри беруть лише вивчені букви, і слова для читання складаються тільки з них, як у букварі.</p>
+    </div>
+    <div class="abc">
+      <div class="card big" id="bigCard"></div>
+      <div>
+        <div id="board"></div>
+        <div class="legend"><span><b class="v">А</b> голосні — червоні</span><span><b class="c">Б</b> приголосні — сині</span><span><b class="s">Ь</b> знак — сірий</span><span><b style="color:var(--star)">★</b> скільки разів упізнала</span></div>
+        <p class="src">Букви йдуть у тому ж порядку, що й у букварі, а слова на картках узяті з його сторінок.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-find"><div class="card game" id="find"></div></section>
+  <section class="view" id="v-syl"><div class="card game" id="syl"></div></section>
+  <section class="view" id="v-gap"><div class="card game" id="gap"></div></section>
+
+  <section class="view" id="v-stk"><div class="card">
+    <h2>Колекція наліпок</h2>
+    <p class="note" id="stkNote">Пройди будь-яку гру до кінця (10 слів), і в колекції з’явиться нова наліпка.</p>
+    <div class="stk" id="stk"></div>
+  </div></section>
+
+  <section class="view" id="v-dash">
+    <div class="dash">
+      <div class="card">
+        <h2>Які букви вже знає Аріна</h2>
+        <p class="note">Зелені — упізнає впевнено (3 зірочки). Сірі — ще не траплялись. Слабші букви частіше з’являються в іграх.</p>
+        <div class="mast" id="mast"></div>
+      </div>
+      <div>
+        <div class="card">
+          <h2>Останні заняття</h2>
+          <ul class="log" id="log"></ul>
+          <p class="sync" id="sync">Підключаюсь до спільного прогресу…</p>
+        </div>
+        <div class="card" style="margin-top:24px">
+          <h2>Порада батькам</h2>
+          <ul class="tips">
+            <li>Після кожної нової букви в школі змініть її на вкладці «Абетка». Тоді ігри підхоплять нові слова.</li>
+            <li>10–15 хвилин щодня краще, ніж година раз на тиждень.</li>
+            <li>У «Прочитай і знайди» звук навмисно вимкнено: слово треба прочитати самій. Якщо важко, є підказка по складах.</li>
+            <li>У «Читаємо склади» дитина торкається кожного складу й читає вголос, а малюнок з’являється в кінці як нагорода.</li>
+            <li>Тягніть голосний звук: «ма-а-ма». Так легше злити склад, як учить буквар.</li>
+            <li>Хваліть за спробу. Помилки тут не віднімають зірочок.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="burst" id="burst"></div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+
+<script>
+{
+/* Порядок букв і ключові слова — з букваря К. Пономарьової (2018/2025). [буква, слово, склади, малюнок, частина] */
+const L=[
+["А","автобус","Ав-то-бус","🚌",1],["О","огірок","О-гі-рок","🥒",1],["У","удав","У-дав","🐍",1],["И","гриби","Гри-би","🍄",1],
+["І","індик","Ін-дик","🦃",1],["Е","ескімо","Ес-кі-мо","🍦",1],["Л","лев","Лев","🦁",1],["М","мак","Мак","🌺",1],
+["С","собака","Со-ба-ка","🐕",1],["Н","нитки","Нит-ки","🧶",1],["К","корова","Ко-ро-ва","🐄",1],["В","вінок","Ві-нок","💐",1],
+["П","пилосос","Пи-ло-сос","🧹",1],["Р","рак","Рак","🦞",1],["Т","торт","Торт","🎂",1],["Д","дитина","Ди-ти-на","👶",1],
+["З","зорі","Зо-рі","⭐",1],["Й","трамвай","Трам-вай","🚋",1],["Б","білка","Біл-ка","🐿️",1],
+["Г","голки","Гол-ки","🪡",2],["Ґ","ґанок","Ґа-нок","🏡",2],["Ж","журавлі","Жу-рав-лі","🐦",2],["Ш","шишка","Шиш-ка","🌲",2],
+["Ь","кінь","Кінь","🐴",2],["Х","холодильник","Хо-ло-диль-ник","🧊",2],["Ч","човен","Чо-вен","🛶",2],["Я","яблука","Яб-лу-ка","🍎",2],
+["Ц","цукерки","Цу-кер-ки","🍬",2],["Ю","юрба","Юр-ба","👫",2],["Є","єнот","Є-нот","🦝",2],["Ї","їжак","Ї-жак","🦔",2],
+["Ф","фонтан","Фон-тан","⛲",2],["Щ","щука","Щу-ка","🐟",2],
+["ДЗ","дзвоник","Дзво-ник","🔔",3],["ДЖ","джміль","Джміль","🐝",3],["’","м’яч","М’яч","⚽",3]];
+const MAIN=33;
+/* Слова для читання. Гра бере лише ті, що складаються з уже вивчених букв. */
+const W=("ма-ма👩 та-то👨 ли-са🦊 со-ва🦉 мо-ло-ко🥛 ри-ба🐟 ру-ка✋ но-га🦵 ка-ва☕ ва-за🏺 лі-то☀️ зи-ма❄️ ко-ро-ва🐄 сир🧀 сон😴 ніс👃 кіт🐱 лев🦁 рак🦞 мак🌺 дім🏠 дуб🌳 ліс🌲 слон🐘 ми-ло🧼 ра-ке-та🚀 ла-па🐾 ли-мон🍋 со-ба-ка🐕 біл-ка🐿️ ба-нан🍌 ди-ня🍈 са-ни🛷 мо-ре🌊 ро-за🌹 вік-но🪟 мі-сто🏙️ ав-то-бус🚌 торт🎂 ро-бот🤖 ди-ван🛋️ кит🐋 мед🍯 лід🧊 ка-пус-та🥬 ве-ло-си-пед🚲 лі-так✈️ но-ти🎵 ме-тро🚇 сум-ка👜 рі-ка🏞️ ку-бик🎲 ка-вун🍉 во-да💧 ко-ро-на👑 бу-си📿 ка-ме-ра📷 ко-лос🌾 мо-ло-ток🔨 ба-тон🥖 так-сі🚕 ла-ма🦙 тигр🐯 зе-бра🦓 ін-дик🦃 о-гі-рок🥒 у-дав🐍 ди-ти-на👶 трам-вай🚋 ко-ло-бок🍪 "
++"гу-си🦢 го-ри⛰️ гриб🍄 гру-ша🍐 жа-ба🐸 жук🪲 жи-раф🦒 шап-ка🧢 ми-ша🐭 шиш-ка🌲 хліб🍞 хма-ра☁️ чай🍵 чаш-ка☕ чо-вен🛶 кур-ча🐥 яб-лу-ко🍎 ци-бу-ля🧅 цу-кер-ка🍬 пі-ца🍕 ю-ла🪀 є-нот🦝 ї-жак🦔 фла-мін-го🦩 щу-ка🐟 щіт-ка🪥 кінь🐴 сіль🧂 ле-бідь🦢 ве-сел-ка🌈 лис-ток🍃 вед-мідь🐻 дель-фін🐬 пінг-він🐧 со-няш-ник🌻 го-дин-ник⏰ дзво-ник🔔 джміль🐝 м’яч⚽").trim().split(/\s+/).map(t=>{const m=t.match(/^([^\p{Extended_Pictographic}]+)(.+)$/u);const sy=m[1];return{w:sy.replace(/-/g,""),sy,em:m[2]}});
+const VOW="АЕЄИІЇОУЮЯ";
+const cls=ch=>{const u=ch.toUpperCase();return u==="Ь"||u==="’"?"s":VOW.includes(u)?"v":"c"};
+const paint=s=>[...s].map(ch=>/[А-ЯҐЄІЇа-яґєії’]/.test(ch)?`<span class="${cls(ch)}">${ch}</span>`:ch).join("");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+/* Персонажі: павучки, котики, сквіші й кубики-герої — намальовані тут, власні. */
+const EYES=(y)=>`<circle cx="40" cy="${y}" r="8.5" fill="#fff"/><circle cx="60" cy="${y}" r="8.5" fill="#fff"/><circle cx="41" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="61" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="43" cy="${y}" r="1.7" fill="#fff"/><circle cx="63" cy="${y}" r="1.7" fill="#fff"/>`;
+const BLUSH=(y)=>`<ellipse cx="31" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/><ellipse cx="69" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/>`;
+const SMILE=(y)=>`<path d="M44 ${y} Q50 ${y+6} 56 ${y}" stroke="#2b2340" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const svgW=(sz,inner)=>`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">${inner}</svg>`;
+const spider=(c,sz)=>svgW(sz,`<g stroke="#3b2d55" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M30 54Q14 42 6 50"/><path d="M30 62Q12 60 5 70"/><path d="M33 70Q19 78 15 90"/><path d="M36 46Q24 30 14 32"/><path d="M70 54Q86 42 94 50"/><path d="M70 62Q88 60 95 70"/><path d="M67 70Q81 78 85 90"/><path d="M64 46Q76 30 86 32"/></g><ellipse cx="50" cy="60" rx="27" ry="25" fill="${c}"/><ellipse cx="50" cy="70" rx="15" ry="9" fill="#fff" opacity=".25"/>${EYES(55)}${BLUSH(68)}${SMILE(69)}`);
+const cat=(c,sz)=>svgW(sz,`<path d="M20 44L25 12L46 30Z" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><path d="M80 44L75 12L54 30Z" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><path d="M27 36L28 21L39 30Z" fill="#ffc2d9"/><path d="M73 36L72 21L61 30Z" fill="#ffc2d9"/><ellipse cx="50" cy="58" rx="35" ry="30" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><ellipse cx="38" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><ellipse cx="62" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><circle cx="40" cy="52" r="2" fill="#fff"/><circle cx="64" cy="52" r="2" fill="#fff"/><path d="M47 64L53 64L50 68Z" fill="#ff7aa8"/><path d="M50 68Q46 74 41 70M50 68Q54 74 59 70" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><g stroke="#2b2340" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M12 60L28 62"/><path d="M13 68L28 66"/><path d="M88 60L72 62"/><path d="M87 68L72 66"/></g>${BLUSH(66)}`);
+const squish=(c,sz)=>svgW(sz,`<circle cx="30" cy="30" r="9" fill="${c}"/><circle cx="70" cy="30" r="9" fill="${c}"/><path d="M14 64C14 36 30 24 50 24C70 24 86 36 86 64C86 82 72 90 50 90C28 90 14 82 14 64Z" fill="${c}"/><ellipse cx="50" cy="74" rx="20" ry="12" fill="#fff" opacity=".45"/><path d="M34 56Q39 50 44 56M56 56Q61 50 66 56" stroke="#2b2340" stroke-width="3.2" fill="none" stroke-linecap="round"/>${BLUSH(63)}${SMILE(62)}`);
+const hero=(c,sz)=>svgW(sz,`<rect x="16" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="73" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="16" y="70" width="11" height="8" rx="2" fill="#f6cfa8"/><rect x="73" y="70" width="11" height="8" rx="2" fill="#f6cfa8"/><rect x="30" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="51" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="28" y="45" width="44" height="32" rx="4" fill="${c[0]}"/><path d="M50 52L53 58L60 59L55 64L56 71L50 67L44 71L45 64L40 59L47 58Z" fill="#fff" opacity=".85"/><rect x="31" y="9" width="38" height="34" rx="5" fill="#f6cfa8"/><rect x="29" y="5" width="42" height="12" rx="4" fill="${c[1]}"/><rect x="58" y="13" width="20" height="6" rx="3" fill="${c[1]}"/><rect x="39" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><rect x="55" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><path d="M43 36Q50 41 57 36" stroke="#2b2340" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
+const DRAW={spider,cat,squish,hero};
+/* Колекція наліпок: [вид, колір, ім’я] */
+const STK=[["spider","#8f6bff","Павучок Ґудзик"],["cat","#ffb36b","Котик Мурчик"],["squish","#ff9ec4","Сквіш Зефірка"],["hero",["#7b5cff","#ff6fa8"],"Кубик-герой Макс"],
+["spider","#ff7fb0","Павучиха Сонечко"],["cat","#c9c2e3","Котик Хмаринка"],["squish","#8fd9b6","Сквіш М’ятка"],["hero",["#2fb3a3","#ffcf3f"],"Кубик-героїня Ліза"],
+["spider","#43c59e","Павучок Кузя"],["cat","#6a6182","Котик Ніндзя"],["squish","#ffd66b","Сквіш Банан"],["hero",["#ff7a59","#3f6fe0"],"Кубик-герой Тім"],
+["spider","#ffb74d","Павучок Мандаринка"],["cat","#ffffff","Котик Сніжок"],["squish","#b39dff","Сквіш Лаванда"],["hero",["#e5486b","#22a565"],"Кубик-героїня Зоя"]];
+const sticker=(i,sz)=>{const x=STK[i];return DRAW[x[0]](x[1],sz)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const lower=ch=>ch.toLowerCase();
+
+/* ---------- state ---------- */
+const DEF_UP=18; /* до «Б» — кінець 1 частини букваря */
+let S={letters:{},stars:0,days:[],log:[],upTo:DEF_UP,stickers:[]};
+let who="Тато",cur=0,ref=null,saveT=null,saving=false,dirty=false;
+function norm(o){o=o&&typeof o==="object"?o:{};const u=Number.isInteger(o.upTo)&&o.upTo>=0&&o.upTo<L.length?o.upTo:DEF_UP;return{letters:typeof o.letters==="object"&&o.letters?o.letters:{},stars:+o.stars||0,days:Array.isArray(o.days)?o.days.slice(-400):[],log:Array.isArray(o.log)?o.log.slice(0,40):[],upTo:u,stickers:Array.isArray(o.stickers)?[...new Set(o.stickers.filter(i=>Number.isInteger(i)&&i>=0&&i<STK.length))]:[]}}
+try{const w=localStorage.getItem("abetka-who");if(w==="Тато"||w==="Мама")who=w;const ls=localStorage.getItem("abetka-state");if(ls)S=norm(JSON.parse(ls))}catch(e){}
+const lv=ch=>Math.max(0,Math.min(3,+S.letters[ch]||0));
+const known=()=>L.slice(0,S.upTo+1);
+const knownSet=()=>new Set(known().map(x=>lower(x[0])));
+function readable(w,ks){const s=w.w.toLowerCase();if(s.includes("дз")&&!ks.has("дз"))return false;if(s.includes("дж")&&!ks.has("дж"))return false;return[...s].every(ch=>ks.has(ch))}
+const bank=()=>{const ks=knownSet();return W.filter(w=>readable(w,ks))};
+
+function save(){dirty=true;try{localStorage.setItem("abetka-state",JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(flush,700)}
+async function flush(){if(!ref||saving||!dirty)return;saving=true;dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)));setSync("Прогрес спільний: тато й мама бачать однакові зірочки.")}catch(e){const ro=e&&e.code==="invalid_argument";setSync(ro?"Прогрес зберігається лише на цьому пристрої (немає права запису).":"Не вдалося зберегти, спробую ще раз.");if(!ro)dirty=true}saving=false;if(dirty)saveT=setTimeout(flush,1500)}
+function setSync(t){$("sync").textContent=t}
+function mark(){const t=today();if(!S.days.includes(t))S.days.push(t)}
+function award(ch,n){if(L.some(x=>x[0]===ch))S.letters[ch]=Math.min(3,lv(ch)+n);S.stars+=1;mark();save();renderStats()}
+function logGame(game,ok,total){S.log.unshift({d:today(),who,game,ok,total});S.log=S.log.slice(0,40);mark();save();renderDash()}
+
+/* ---------- speech ---------- */
+/* Назви букв так, як їх вимовляють у букварі: «бе», «ел», «ем»… */
+const PRAISE=["молодець, аріно","чудово, аріно","розумниця","супер"];
+const NAMES={А:"а",О:"о",У:"у",И:"и",І:"і",Е:"е",Л:"ел",М:"ем",С:"ес",Н:"ен",К:"ка",В:"ве",П:"пе",Р:"ер",Т:"те",Д:"де",З:"зе",Й:"йот",Б:"бе",Г:"ге",Ґ:"ґе",Ж:"же",Ш:"ша",Ь:"м'який знак",Х:"ха",Ч:"че",Я:"я",Ц:"це",Ю:"ю",Є:"є",Ї:"ї",Ф:"еф",Щ:"ща",ДЗ:"дз",ДЖ:"дж","’":"апостроф"};
+let voice=null,mute=false;
+try{mute=localStorage.getItem("abetka-mute")==="1"}catch(e){}
+function rank(v){let r=0;const n=v.name||"";if(/enhanced|premium|natural|neural|online|покращ|преміум/i.test(n))r+=10;if(/google|microsoft/i.test(n))r+=4;if(/^uk-UA$/i.test(v.lang))r+=2;if(v.localService)r+=1;return r}
+function findVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^uk/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));voice=vs[0]||null}catch(e){voice=null}renderSnd()}
+function renderSnd(){const b=$("sndBtn");if(!b)return;const has=!!BUF||"speechSynthesis" in window;b.setAttribute("aria-pressed",!mute);b.textContent=mute?"Озвучка вимк.":"Озвучка увімк.";document.body.classList.toggle("mute",mute||!has);
+$("sndNote").textContent=!has?"Цей браузер не вміє озвучувати — читайте вголос самі.":(!mute&&!voice&&!BUF&&audioDone)?"На цьому пристрої немає українського голосу, тож озвучка мовчить. На iPhone: Налаштування → Доступність → Озвучений вміст → Голоси → Українська → Lesya (покращений).":""}
+try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}
+setTimeout(findVoice,0);setTimeout(findVoice,1500);
+/* Записаний голос: усі букви, склади й слова озвучені заздалегідь (audio/voice.wav + voice.json).
+   Якщо файли не завантажились — запасний варіант: голос пристрою. */
+let AC=null,BUF=null,VX=null,playing=[],audioDone=false;
+/* iPhone/iPad: грати звук навіть коли бічний перемикач у беззвучному режимі */
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+const C0=window.AudioContext||window.webkitAudioContext;try{AC=new C0()}catch(e){AC=null}
+/* розблокувати звук першим дотиком (вимога браузерів на планшетах) */
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!AC)return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+addEventListener("pointerdown",unlockAudio,{capture:true});addEventListener("touchend",unlockAudio,{capture:true});
+const audioP=(async()=>{try{const [j,w]=await Promise.all([fetch("../../audio/voice.json").then(r=>{if(!r.ok)throw 0;return r.json()}),fetch("../../audio/voice.wav").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]);
+if(!AC)throw 0;BUF=await new Promise((ok,no)=>{const pr=AC.decodeAudioData(w,ok,no);if(pr&&pr.then)pr.then(ok,no)});VX=j;renderSnd()}catch(e){BUF=null}finally{audioDone=true;renderSnd()}})();
+function stopAll(){playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[];try{speechSynthesis.cancel()}catch(e){}}
+function speak(keys,rate,gap){if(mute)return;
+/* записаний голос ще вантажиться — дочекаємось (до 6 с) і тоді скажемо */
+if(!audioDone){const t0=Date.now();audioP.then(()=>{if(Date.now()-t0<6000)speak(keys,rate,gap)});return}
+keys=keys.map(k=>String(k).toLowerCase());stopAll();
+if(BUF&&VX&&keys.every(k=>VX[k])){try{AC.resume();let t=AC.currentTime+.05;for(const k of keys){const [o,d]=VX[k];const src=AC.createBufferSource();src.buffer=BUF;src.connect(AC.destination);src.start(t,o,d);playing.push(src);t+=d+(gap??.35)}return}catch(e){}}
+if(!voice)return;try{keys.forEach(t=>{const u=new SpeechSynthesisUtterance(t+".");u.lang=voice.lang;u.voice=voice;u.rate=rate||.85;speechSynthesis.speak(u)})}catch(e){}}
+function say(w){speak([w],.85)}
+function saySyl(sy){speak([sy],.75)}
+function sayLetter(ch){speak([NAMES[ch]||ch],.8)}
+function sayCard(ch,sy,w){speak([NAMES[ch]||ch,...sy.split("-"),w],.78,.45)}
+
+function burst(){const b=$("burst");const cols=["#e23b3b","#2357d9","#ffd23f","#1f9d55","#ff8ad8"];b.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join("");setTimeout(()=>b.innerHTML="",2200)}
+
+/* ---------- header ---------- */
+function renderStats(){$("sStars").textContent=S.stars;$("sKnown").textContent=L.slice(0,MAIN).filter(x=>lv(x[0])>=3).length+"/33";$("sDays").textContent=S.days.length}
+function setWho(w){who=w;$("whoDad").setAttribute("aria-pressed",w==="Тато");$("whoMom").setAttribute("aria-pressed",w==="Мама");try{localStorage.setItem("abetka-who",w)}catch(e){}}
+$("sndBtn").onclick=()=>{mute=!mute;try{localStorage.setItem("abetka-mute",mute?"1":"0")}catch(e){}if(mute)stopAll();renderSnd()};
+$("whoDad").onclick=()=>setWho("Тато");$("whoMom").onclick=()=>setWho("Мама");
+
+/* ---------- school progress ---------- */
+$("upTo").innerHTML=L.map((x,i)=>`<option value="${i}">${x[0]==="’"?"апостроф":x[0]}${i===18?" (кінець 1 частини)":i===L.length-1?" (усі)":""}</option>`).join("");
+function renderUp(){$("upTo").value=S.upTo;$("upNote").textContent=`Вивчено ${Math.min(S.upTo+1,MAIN)} з 33 букв${S.upTo>=MAIN?" та "+(S.upTo+1-MAIN)+" з 3 буквосполучень і знаків":""}. Ігри беруть лише ці букви, а для читання є ${bank().length} слів тільки з них.`}
+$("upTo").onchange=e=>{S.upTo=+e.target.value;save();F.q=Y.w=G.q=null;renderUp();renderBoard()};
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll("nav button")];
+function show(v){tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(!applying){if(v==="find"&&!F.q&&!F.done)newFind(true);if(v==="syl"&&!Y.w&&!Y.done)newSyl(true);if(v==="gap"&&!G.q&&!G.done)newGap(true)}if(v==="dash")renderDash();if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}
+tabs.forEach(b=>b.onclick=()=>{show(b.dataset.v);broadcast()});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(tabs.some(b=>b.dataset.v===h))show(h)});
+
+/* ---------- Абетка ---------- */
+const starRow=n=>`<span class="stars">${[0,1,2].map(i=>`<span class="${i<n?"on":""}">★</span>`).join("")}</span>`;
+const PARTS={1:"Буквар, 1 частина",2:"Буквар, 2 частина",3:"Буквосполучення й апостроф"};
+function renderBoard(){let h="";[1,2,3].forEach(p=>{h+=`<div class="part">${PARTS[p]}</div><div class="board">`+L.map((x,i)=>x[4]!==p?"":`<button class="tile ${cls(x[0][0])}${i>S.upTo?" later":""}${x[0].length>1||x[0]==="’"?" extra":""}" data-i="${i}" aria-current="${i===cur}" aria-label="${x[0]==="’"?"Апостроф":"Буква "+x[0]}">${x[0]==="’"?"’":x[0]}${starRow(lv(x[0]))}</button>`).join("")+`</div>`});$("board").innerHTML=h}
+function renderBig(){const [ch,w,sy,em]=L[cur];const k=cls(ch[0]);const multi=ch.length>1;
+let hint;
+if(ch==="Ь")hint="М’який знак не має звуку — він пом’якшує букву перед собою: кі<b>нь</b>, пе<b>нь</b>ок.";
+else if(ch==="’")hint="Апостроф — не буква, а знак. Він каже: читай окремо — м’<b>яч</b>.";
+else if(multi)hint=`Дві букви, один звук [${ch.toLowerCase()}]: ${w}.`;
+else{const pos=w.toLowerCase().indexOf(ch.toLowerCase());hint=(k==="v"?"Голосна — її можна співати. ":"Приголосна. ")+(pos===0?`Слово «${w}» починається з букви ${ch}.`:`У слові «${w}» буква ${ch} ${pos===w.length-1?"в кінці":"в середині"}.`)}
+$("bigCard").innerHTML=`<div class="bigL ${k}">${ch==="’"?"’":multi?ch[0]+ch.slice(1).toLowerCase():ch}<small>${multi||ch==="’"?"":ch.toLowerCase()}</small></div>
+<div class="pic" aria-hidden="true">${em}</div>
+<div class="word">${sy.split("-").map(s=>paint(s)).join("<i>·</i>")}</div>
+<p class="hint">${hint}${cur>S.upTo?" Цю букву в школі ще не вчили.":""}</p>
+<div class="row"><button class="btn" id="bPrev" aria-label="Попередня буква">◀</button><button class="btn main snd" id="bSay">Послухати</button><button class="btn good" id="bKnow">Упізнала ★</button><button class="btn" id="bNext" aria-label="Наступна буква">▶</button></div>`;
+$("bPrev").onclick=()=>go(cur-1);$("bNext").onclick=()=>go(cur+1);
+$("bSay").onclick=()=>sayCard(ch,sy,w);
+$("bKnow").onclick=()=>{award(ch,1);burst();go(cur+1)}}
+function go(i){cur=(i+L.length)%L.length;renderBig();renderBoard();broadcast()}
+$("board").onclick=e=>{const t=e.target.closest(".tile");if(t){go(+t.dataset.i);if(innerWidth<760)$("bigCard").scrollIntoView({behavior:"smooth",block:"start"})}};
+
+/* слабші букви — частіше */
+const wordWeight=w=>{let m=3;for(const ch of w.w.toUpperCase())if(L.some(x=>x[0]===ch))m=Math.min(m,lv(ch));return 4-m};
+function weighted(pool,wf){const ws=pool.map(wf);let r=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0)return pool[i]}return pool[0]}
+let lastW="";
+function nextWord(pool){if(pool.length>1)pool=pool.filter(w=>w.w!==lastW);const w=weighted(pool,wordWeight);lastW=w.w;return w}
+const ROUNDS=10;
+const newId=()=>Math.random().toString(36).slice(2,10);
+function newSticker(){const left=STK.map((x,i)=>i).filter(i=>!S.stickers.includes(i));const i=left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*STK.length);if(!S.stickers.includes(i))S.stickers.push(i);save();renderStk();return i}
+function doneScreen(el,ok,again){const last=S.stickers[S.stickers.length-1];el.innerHTML=`<div class="done"><div class="q">Молодець, Аріно!</div><p style="font-size:20px;font-weight:800;margin:4px 0">${+ok||0} з ${ROUNDS} правильно</p>${last!=null?`<div class="sticker">${sticker(last,150)}<b>Нова наліпка: ${esc(STK[last][2])}</b></div>`:""}<div class="row"><button class="btn main" id="${el.id}Again">Грати ще</button><button class="btn" id="${el.id}Stk">Мої наліпки</button></div></div>`;$(el.id+"Again").onclick=again;$(el.id+"Stk").onclick=()=>{show("stk");broadcast()}}
+function cheer(){burst();speak(["молодець, аріно"])}
+const finish=(st,name,draw)=>{logGame(name,st.ok,ROUNDS);newSticker();st.done=true;st.id=newId();draw();cheer();broadcast()};
+/* доріжка: павучок біжить до котика */
+const progBar=n=>{const p=Math.min(100,n/ROUNDS*100);return`<div class="track" aria-label="${n} з ${ROUNDS}"><div class="tl"><i style="width:${p}%"></i></div><span class="run" style="left:calc(${p}% * .86)">${spider("#8f6bff",44)}</span><span class="goal">${cat("#ffb36b",48)}</span></div>`};
+const ghead=(title,pic)=>`<div class="ghead">${pic}<h2>${title}</h2></div>`;
+function tooFew(el,msg){el.innerHTML=`<h2>Ще замало букв</h2><p class="note" style="font-size:18px">${msg}</p><div class="row"><button class="btn main" id="${el.id}Go">До абетки</button></div>`;$(el.id+"Go").onclick=()=>{show("abc");broadcast()}}
+const letterOpts=(ans,n)=>{const pool=known().slice(0,Math.min(known().length,MAIN)).map(x=>x[0]).filter(c=>c.length===1&&c!=="Ь"&&c!=="’"&&c!==ans);return shuffle([ans,...shuffle(pool).slice(0,n-1)])};
+const optBtns=(opts,ans,wrong,solved)=>opts.map(o=>`<button class="opt ${cls(o)}${solved&&o===ans?" right":wrong.includes(o)?" wrong":""}" data-o="${o}">${o}</button>`).join("");
+/* після правильної відповіді — наступне питання, лише на тому пристрої, де натиснули */
+function later(st,id,fn,ms){setTimeout(()=>{if(st.id===id)fn()},ms)}
+
+/* ---------- Прочитай і знайди: читаємо слово й шукаємо картинку (без звуку — читає сама) ---------- */
+const F={id:"",q:null,opts:[],n:0,ok:0,tried:false,wrong:[],solved:false,done:false,hint:false};
+const findKs=()=>known().filter(x=>x[0].length===1&&x[0]!=="Ь"&&x[0]!=="’");
+function newFind(reset){if(reset||F.n>=ROUNDS||F.done){F.n=0;F.ok=0}F.done=false;F.id=newId();
+const pool=bank();
+if(pool.length<3){F.q=null}else{const q=nextWord(pool);const seen=new Set([q.em]);const others=[];for(const w of shuffle(pool)){if(!seen.has(w.em)){seen.add(w.em);others.push(w)}if(others.length>=(pool.length>=10?3:2))break}
+F.q=q;F.tried=false;F.wrong=[];F.solved=false;F.hint=false;F.opts=shuffle([q.w,...others.map(w=>w.w)])}
+drawFind();broadcast()}
+function drawFind(){const el=$("find");
+if(F.done)return doneScreen(el,F.ok,()=>newFind(true));
+if(!F.q)return tooFew(el,"Для цієї гри потрібно хоча б три слова з вивчених букв. Позначте, до якої букви дійшли в школі.");
+const q=F.q;
+el.innerHTML=`${ghead("Прочитай слово і знайди картинку",cat("#ffb36b",56))}${progBar(F.n)}
+<div class="readw">${F.hint||F.solved?q.sy.split("-").map(p=>paint(p.toUpperCase())).join("<i>·</i>"):paint(q.w.toUpperCase())}</div>
+<div class="row" style="visibility:${F.hint||F.solved?"hidden":"visible"}"><button class="btn" id="fHint">Підказка: по складах</button></div>
+<div class="opts pics${F.opts.length===3?" three":""}">${F.opts.map(o=>{const w=word(o);return`<button class="opt${F.solved&&o===q.w?" right":F.wrong.includes(o)?" wrong":""}" data-o="${esc(o)}" aria-label="картинка">${w?w.em:"?"}</button>`}).join("")}</div>
+<div class="msg" id="fMsg">${F.solved?`<span style="color:var(--ok)">Так! Це ${esc(q.w)} 🎉</span>`:F.wrong.length?"Ой, це щось інше. Прочитай ще раз по буквах 🙂":""}</div>`;
+$("fHint").onclick=()=>{F.hint=true;drawFind();broadcast()};
+el.querySelector(".opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||F.solved)return;const o=b.dataset.o;
+if(o===q.w){F.solved=true;if(!F.tried){F.ok++;award(q.w[0].toUpperCase(),1)}say(q.w);F.n++;drawFind();broadcast();
+later(F,F.id,()=>{if(F.n>=ROUNDS)finish(F,"Прочитай і знайди",drawFind);else newFind()},1500)}
+else{F.tried=true;if(!F.wrong.includes(o))F.wrong.push(o);drawFind();broadcast()}}}
+
+/* ---------- Читаємо склади ---------- */
+const Y={id:"",w:null,n:0,ok:0,read:[],ans:false,done:false};
+function newSyl(reset){if(reset||Y.n>=ROUNDS||Y.done){Y.n=0;Y.ok=0}Y.done=false;Y.id=newId();
+const pool=bank();Y.w=pool.length<2?null:nextWord(pool);Y.read=[];Y.ans=false;drawSyl();broadcast()}
+function drawSyl(anim){const el=$("syl");
+if(Y.done)return doneScreen(el,Y.ok,()=>newSyl(true));
+if(!Y.w)return tooFew(el,"З вивчених букв ще не складаються слова. Коли в школі пройдуть «Л» або «М», тут з’являться перші слова.");
+const q=Y.w,parts=q.sy.split("-"),all=Y.read.length>=parts.length;
+el.innerHTML=`${ghead("Торкнись кожного складу й прочитай",spider("#ff7fb0",56))}${progBar(Y.n)}
+<div class="reveal${all&&!anim?"":" hide"}" id="yPic" aria-hidden="true">${q.em}</div>
+<div class="syl" id="ySyl">${parts.map((p,i)=>`<button data-i="${i}"${Y.read.includes(i)?' class="read"':""}>${paint(p.toUpperCase())}</button>`).join("")}</div>
+<div class="q" id="yWord" style="visibility:${all?"visible":"hidden"}">${paint(q.w.toUpperCase())}</div>
+<div class="row" id="yBtns" style="visibility:${all&&!Y.ans?"visible":"hidden"}"><button class="btn good" id="ySelf">Прочитала сама ★</button><button class="btn" id="yHelp">З допомогою</button></div>`;
+if(all&&anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=$("yPic");if(p)p.classList.remove("hide")}));
+$("ySyl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;saySyl(parts[i]);
+const was=Y.read.length>=parts.length;if(!Y.read.includes(i))Y.read.push(i);drawSyl(!was&&Y.read.length>=parts.length);broadcast()};
+const next=self=>{if(Y.ans)return;Y.ans=true;if(self){Y.ok++;award(q.w[0].toUpperCase(),1);burst();speak([q.w,PRAISE[Math.floor(Math.random()*PRAISE.length)]],.85,.6)}else say(q.w);Y.n++;drawSyl();broadcast();
+later(Y,Y.id,()=>{if(Y.n>=ROUNDS)finish(Y,"Читаємо склади",drawSyl);else newSyl()},self?1100:600)};
+$("ySelf").onclick=()=>next(true);$("yHelp").onclick=()=>next(false)}
+
+/* ---------- Яка буква загубилась у слові ---------- */
+const G={id:"",q:null,idx:0,opts:[],n:0,ok:0,tried:false,wrong:[],solved:false,done:false};
+const gapPool=()=>bank().filter(w=>w.w.length>=3&&!w.w.includes("’"));
+function newGap(reset){if(reset||G.n>=ROUNDS||G.done){G.n=0;G.ok=0}G.done=false;G.id=newId();
+const pool=gapPool(),ks=findKs();
+if(pool.length<2||ks.length<3){G.q=null}else{const q=nextWord(pool);const chars=[...q.w.toUpperCase()];G.idx=shuffle(chars.map((c,i)=>i).filter(i=>i>0&&chars[i]!=="Ь"))[0]??0;G.q=q;G.tried=false;G.wrong=[];G.solved=false;G.opts=letterOpts(chars[G.idx],3)}
+drawGap();broadcast()}
+function drawGap(){const el=$("gap");
+if(G.done)return doneScreen(el,G.ok,()=>newGap(true));
+if(!G.q)return tooFew(el,"Для цієї гри потрібні слова з вивчених букв. Позначте, до якої букви дійшли в школі.");
+const q=G.q,chars=[...q.w.toUpperCase()],ans=chars[G.idx];
+el.innerHTML=`${ghead("Яка буква загубилась у слові?",squish("#8fd9b6",56))}${progBar(G.n)}
+<div class="pic" aria-hidden="true">${q.em}</div>
+<div class="wbox">${chars.map((c,i)=>i===G.idx&&!G.solved?`<span class="hole">?</span>`:`<span class="${cls(c)}">${c}</span>`).join("")}</div>
+<div class="opts three">${optBtns(G.opts,ans,G.wrong,G.solved)}</div><div class="msg" id="gMsg">${G.solved?`<span style="color:var(--ok)">Правильно! ${esc(q.w)}</span>`:G.wrong.length?"Прочитай слово ще раз по складах 🙂":""}</div>`;
+el.querySelector(".opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||G.solved)return;const o=b.dataset.o;
+if(o===ans){G.solved=true;if(!G.tried){G.ok++;award(ans,1)}say(q.w);G.n++;drawGap();broadcast();
+later(G,G.id,()=>{if(G.n>=ROUNDS)finish(G,"Яка буква загубилась",drawGap);else newGap()},1300)}
+else{G.tried=true;if(!G.wrong.includes(o))G.wrong.push(o);drawGap();broadcast()}}}
+
+/* ---------- Разом онлайн: тато й Аріна бачать і натискають одне й те саме ---------- */
+let LIVE=true,room=null,seq=0,applying=false,livePeers=new Set();
+try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
+const curView=()=>(tabs.find(b=>b.getAttribute("aria-selected")==="true")||{dataset:{v:"abc"}}).dataset.v;
+const packQ=(o,extra)=>Object.assign({id:o.id,n:o.n,ok:o.ok,done:o.done},extra);
+function liveState(){return{v:curView(),cur,
+F:packQ(F,{w:F.q?F.q.w:null,opts:F.opts,tried:F.tried,wrong:F.wrong,solved:F.solved,hint:F.hint}),
+Y:packQ(Y,{w:Y.w?Y.w.w:null,read:Y.read,ans:Y.ans}),
+G:packQ(G,{w:G.q?G.q.w:null,idx:G.idx,opts:G.opts,tried:G.tried,wrong:G.wrong,solved:G.solved})}}
+function broadcast(bump){if(!LIVE||!room||applying)return;if(bump!==false)seq++;room.emit("live",{s:seq,st:liveState()}).catch(()=>{})}
+/* усе, що приходить з іншого пристрою, перевіряємо: лише відомі слова й букви */
+const LET=new Set(L.map(x=>x[0]));
+const int=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
+const letters=a=>Array.isArray(a)?a.filter(x=>typeof x==="string"&&LET.has(x)).slice(0,6):[];
+const word=w=>typeof w==="string"?W.find(x=>x.w===w)||null:null;
+const words=a=>Array.isArray(a)?a.filter(x=>word(x)).slice(0,6):[];
+const sid=v=>typeof v==="string"&&/^[a-z0-9]{1,12}$/.test(v)?v:newId();
+function unpackQ(o,d){o.id=sid(d.id);o.n=int(d.n,ROUNDS);o.ok=int(d.ok,ROUNDS);o.done=d.done===true}
+function apply(st){if(!st||typeof st!=="object")return;applying=true;
+const wasDone=F.done||Y.done||G.done;
+try{
+cur=int(st.cur,L.length-1);
+const f=st.F||{},y=st.Y||{},g=st.G||{};
+unpackQ(F,f);F.q=word(f.w);F.opts=words(f.opts);F.wrong=words(f.wrong);F.tried=f.tried===true;F.solved=f.solved===true;F.hint=f.hint===true;
+if(F.q&&!F.opts.includes(F.q.w))F.q=null;
+unpackQ(Y,y);Y.w=word(y.w);Y.read=Array.isArray(y.read)?[...new Set(y.read.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[];Y.ans=y.ans===true;
+if(Y.w)Y.read=Y.read.filter(i=>i<Y.w.sy.split("-").length);
+unpackQ(G,g);G.q=word(g.w);G.idx=G.q?int(g.idx,G.q.w.length-1):0;G.opts=letters(g.opts);G.wrong=letters(g.wrong);G.tried=g.tried===true;G.solved=g.solved===true;
+if(G.q&&!G.opts.includes([...G.q.w.toUpperCase()][G.idx]))G.q=null;
+renderBig();renderBoard();drawFind();drawSyl();drawGap();
+const v=tabs.some(b=>b.dataset.v===st.v)?st.v:"abc";show(v);
+if(!wasDone&&(F.done||Y.done||G.done))burst();
+}finally{applying=false}}
+/* ---------- зв’язок між пристроями (MQTT через публічний сервер, без реєстрації) ----------
+   Код кімнати можна змінити посиланням ?k=інший-код — тоді це буде окремий «клас». */
+const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
+const ME=newId();
+const T="abetka-pryhoda/"+KEY+"/";
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let mq=null,online=false,progT=0,gotProg=false;
+try{progT=+localStorage.getItem("abetka-progT")||0}catch(e){}
+const pub=(t,obj,retain)=>{if(mq&&online)try{mq.publish(T+t,JSON.stringify(Object.assign({from:ME},obj)),{qos:0,retain:retain!==false})}catch(e){}};
+room={emit:async(topic,data)=>pub(topic,data)};
+function renderLive(){const b=$("liveBtn");b.setAttribute("aria-pressed",LIVE);b.textContent=LIVE?"Разом онлайн ✓":"Разом онлайн";
+const n=$("liveNote");
+if(!LIVE){n.textContent="";return}
+if(!online){n.textContent=window.mqtt?"Підключаюсь до зв’язку…":"Немає зв’язку з сервером синхронізації — абетка працює, але без «Разом».";return}
+const k=livePeers.size+1;
+n.innerHTML=k>1?`<b>● Разом: ${k} пристрої на зв’язку.</b> Що натискає Аріна на планшеті, ви бачите в себе, і навпаки.`:"Разом увімкнено. Надішліть Аріні це посилання — коли вона його відкриє, ви побачите її натискання.";}
+function setLive(on){LIVE=on;try{localStorage.setItem("abetka-live",on?"1":"0")}catch(e){}
+pub("here/"+ME,{live:on});if(!on)livePeers.clear();if(on)broadcast(false);renderLive()}
+$("liveBtn").onclick=()=>setLive(!LIVE);
+function sendProgress(){const t=Date.now();progT=t;try{localStorage.setItem("abetka-progT",String(t))}catch(e){}pub("progress",{t,S});setSync("Прогрес спільний: тато, мама й Аріна бачать однакові зірочки.")}
+flush=async()=>{if(!dirty)return;if(!online){setSync("Зірочки збережено на цьому пристрої, надішлю, коли з’явиться зв’язок.");return}dirty=false;sendProgress()};
+function onMsg(topic,buf,pk){if(topic===NAVT)return onNav(buf,pk);const t=topic.slice(T.length);let d=null;try{const txt=new TextDecoder().decode(buf);d=txt?JSON.parse(txt):{}}catch(e){return}if(!d||typeof d!=="object")return;
+const from=typeof d.from==="string"?d.from:"";
+if(t.startsWith("here/")){const id=t.slice(5);if(id===ME)return;const before=livePeers.size;
+if(d.live===true)livePeers.add(id);else livePeers.delete(id);
+if(LIVE&&livePeers.size>before)broadcast(false);renderLive();return}
+if(from===ME)return;
+if(t==="progress"){gotProg=true;const pt=+d.t||0;if(pt>progT){progT=pt;const up0=S.upTo;S=norm(d.S);if(S.upTo!==up0){F.q=Y.w=G.q=null}try{localStorage.setItem("abetka-state",JSON.stringify(S));localStorage.setItem("abetka-progT",String(pt))}catch(e){}renderAll()}
+else if(pt<progT){dirty=true;flush()}
+setSync("Прогрес спільний: тато, мама й Аріна бачать однакові зірочки.");return}
+if(t==="live"){if(!LIVE||typeof d.s!=="number")return;const s=d.s;
+if(s<seq||(s===seq&&from<ME))return;seq=s;apply(d.st);
+const el=document.querySelector(".view.on .card");if(el){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}}
+
+/* ---------- перехід між заняттями разом ---------- */
+const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="abetka1",NAVP={hub:"../../",abetka:"../../abetka/",abetka1:"../../abetka/b1/",abetka2:"../../abetka/b2/",blog:"../../blog/",blog1:"../../blog/b1/",blog2:"../../blog/b2/"};
+function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
+function onNav(buf,pk){if(!LIVE||(pk&&pk.retain))return;let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}if(!d||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to]}
+function connect(i){if(!window.mqtt){renderLive();setSync("Зірочки зберігаються на цьому пристрої (немає зв’язку з сервером).");return}
+const url=BROKERS[i%BROKERS.length];
+try{mq=mqtt.connect(url,{clientId:"abetka-"+ME,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,
+will:{topic:T+"here/"+ME,payload:"",qos:0,retain:true}})}catch(e){return setTimeout(()=>connect(i+1),2000)}
+let ever=false;
+mq.on("connect",()=>{ever=true;online=true;mq.subscribe(T+"#");pub("here/"+ME,{live:LIVE});
+setTimeout(()=>{if(!gotProg&&(S.stars>0||S.log.length))sendProgress();else if(dirty)flush()},2500);renderLive()});
+mq.on("message",onMsg);
+mq.on("close",()=>{online=false;renderLive()});
+mq.on("error",()=>{});
+/* якщо перший сервер не відповідає — пробуємо інший */
+setTimeout(()=>{if(!ever){try{mq.end(true)}catch(e){}connect(i+1)}},9000)}
+addEventListener("pagehide",()=>{if(mq&&online)try{mq.publish(T+"here/"+ME,"",{retain:true})}catch(e){}});
+connect(0);
+renderLive();
+
+
+/* ---------- Успіхи ---------- */
+function renderDash(){
+$("mast").innerHTML=L.slice(0,MAIN).map((x,i)=>{const n=lv(x[0]);return`<div class="m m${n}"${i>S.upTo?' style="opacity:.45"':""}><span class="${cls(x[0])}">${x[0]}</span><small>${n?"★".repeat(n):i>S.upTo?"попереду":"ще ні"}</small></div>`}).join("");
+const fmt=d=>{const p=String(d).split("-");return p.length===3?esc(p[2]+"."+p[1]):esc(d)};
+$("log").innerHTML=S.log.length?S.log.slice(0,12).map(r=>`<li><span class="d">${fmt(r.d)}</span><span>${esc(r.game)} · ${esc(r.who)}</span><span class="n">${esc(+r.ok||0)} / ${esc(+r.total||0)}</span></li>`).join(""):`<li class="empty">Поки що порожньо. Зіграйте з Аріною першу гру, і вона з’явиться тут для обох батьків.</li>`;
+renderStats()}
+
+{const h=new Date().getHours();$("hello").textContent=(h<5?"Добраніч":h<12?"Доброго ранку":h<18?"Привіт":"Добрий вечір")+", Аріно!"}
+function renderStk(){$("stk").innerHTML=STK.map((x,i)=>{const has=S.stickers.includes(i);return`<div class="${has?"":"no"}">${sticker(i,104)}<span>${has?esc(x[2]):"???"}</span></div>`}).join("");$("stkNote").textContent=`Зібрано ${S.stickers.length} з ${STK.length}. Пройди будь-яку гру до кінця (10 слів), і з’явиться нова наліпка.`;if(F.done)drawFind();if(Y.done)drawSyl();if(G.done)drawGap()}
+function renderAll(){renderStats();renderUp();renderBoard();renderBig();renderDash();renderStk()}
+$("hangSp").innerHTML=spider("#8f6bff",70);
+$("splashCrew").innerHTML=[spider("#8f6bff",110),cat("#ffb36b",110),squish("#ff9ec4",110),hero(["#7b5cff","#ff6fa8"],110)].map(x=>`<span>${x}</span>`).join("");
+$("goBtn").onclick=()=>{$("splash").hidden=true;unlockAudio()};
+renderAll();
+setWho(who);
+const h0=location.hash.slice(1);show(tabs.some(b=>b.dataset.v===h0)?h0:"abc");
+
+}
+</script>
+</body>
+</html>
