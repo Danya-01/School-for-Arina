@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Школа блогера · Блок 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Школа блогера, блок 1. Той самий світ, що й в абетці: пастель, павучки, котики, сквіші, кубики-герої. */
+:root{color-scheme:light;--bg:#fbf5ff;--card:#fff;--ink:#2b2340;--soft:#7a6f93;--sunInk:#4a2a6b;--ok:#22a565;--bad:#e5486b;--con:#3f6fe0;--line:#f0e4f7;--lav:#efe6ff;--mint:#dff7ec;--pink:#ffe0f0;--star:#ffb400}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle,#efe2fb 1.6px,transparent 1.8px) 0 0/24px 24px;color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--con);outline-offset:2px}
+.top{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffe0f0 0%,#efe3ff 55%,#dff4ff 100%);color:var(--sunInk);padding:20px max(4vw,16px) 18px}
+.topin{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+h1{font:800 clamp(30px,5vw,46px)/1.05 Rubik,sans-serif;margin:0;letter-spacing:-.02em}
+h1 .sign{display:block;font:700 clamp(24px,3.4vw,32px)/1.1 Caveat,cursive;margin-top:4px;transform:rotate(-2deg);transform-origin:left}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.75);border-radius:18px;padding:8px 16px;text-align:center;min-width:92px}
+.stat b{display:block;font:800 28px/1.1 Rubik,sans-serif}
+.stat span{font-size:14px;font-weight:700}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:800;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:6px;color:var(--sunInk);text-decoration:none}
+.pill[aria-pressed=true]{background:var(--ok);color:#fff}
+.hang{position:absolute;right:max(3vw,10px);top:0;display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:sway 3.2s ease-in-out infinite;pointer-events:none}
+.hang i{display:block;width:2px;height:40px;background:#b8a6d6}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.note{max-width:1100px;margin:12px auto 0;padding:0 max(4vw,16px);font-weight:700;color:var(--soft);font-size:15px}
+.note:empty{display:none}
+.note b{color:var(--ok)}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 60px}
+.card{background:var(--card);border-radius:28px;padding:24px;box-shadow:0 2px 0 var(--line),0 10px 30px -18px rgba(60,20,90,.3)}
+h2{font:800 clamp(24px,3.4vw,30px)/1.15 Rubik,sans-serif;margin:0 0 8px}
+/* мапа */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mis{position:relative;text-align:left;background:var(--card);border-radius:26px;padding:16px 18px;box-shadow:0 4px 0 var(--line);display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;min-height:120px}
+.mis .n{font:800 14px Rubik,sans-serif;color:var(--soft)}
+.mis .t{font:800 21px/1.15 Rubik,sans-serif;display:block;margin:2px 0}
+.mis .d{font-size:15px;color:var(--soft);font-weight:700}
+.mis.done{background:linear-gradient(135deg,#fff,#e6f9ee)}
+.mis.done::after{content:"★ виконано";position:absolute;top:10px;right:14px;font:800 13px Rubik,sans-serif;color:var(--ok)}
+.mis:active{transform:translateY(2px)}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.bdg{position:relative;width:92px;text-align:center;font-size:13px;font-weight:800;color:var(--soft)}
+.bdg .p{position:absolute;right:8px;top:2px;font-size:26px}
+.bdg.no svg{filter:grayscale(1) brightness(1.6);opacity:.35}
+.bdg.no .p{opacity:.3}
+details.dad{margin-top:20px}
+details.dad summary{font:800 20px Rubik,sans-serif;cursor:pointer;list-style:none}
+details.dad summary::before{content:"▸ ";color:var(--soft)}
+details.dad[open] summary::before{content:"▾ "}
+.tips{margin:10px 0 0;padding-left:20px}.tips li{margin:7px 0}
+.src{font-size:14px;color:var(--soft);margin-top:12px}
+.src a{color:var(--con)}
+/* місія */
+.mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.mhead h2{margin:0;flex:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:#c9b5ff}.dots i.cur{background:var(--sunInk)}
+.stage{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.buddy{position:relative;text-align:center}
+.buddy .p{position:absolute;right:4px;top:0;font-size:34px}
+.say{position:relative;background:var(--lav);border-radius:24px;padding:18px 20px;font:700 clamp(21px,2.8vw,26px)/1.4 Nunito,sans-serif}
+.say::before{content:"";position:absolute;left:-12px;top:32px;border:12px solid transparent;border-right-color:var(--lav);border-left:0}
+.say b{color:var(--sunInk)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.row.c{justify-content:center}
+.btn{min-height:56px;padding:10px 22px;border-radius:18px;font-weight:800;font-size:19px;background:var(--lav)}
+.btn.main{background:var(--con);color:#fff}
+.btn.good{background:var(--ok);color:#fff}
+.btn.big{font-size:22px;padding:14px 30px}
+.btn:active{transform:translateY(2px)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.opt{border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);padding:14px;font:800 19px/1.25 Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:96px;justify-content:center}
+.opt .e{font-size:46px;line-height:1}
+.opt.right{background:var(--mint);box-shadow:0 4px 0 var(--ok),inset 0 0 0 3px var(--ok)}
+.opt.wrong{opacity:.35}
+.opt.sel{background:var(--pink);box-shadow:0 4px 0 #ff9ec4,inset 0 0 0 3px #ff9ec4}
+.opt svg{width:100%;max-width:240px;height:auto;border-radius:14px}
+.msg{min-height:34px;font-weight:800;font-size:21px;margin-top:14px;text-align:center}
+.msg .ok{color:var(--ok)}.msg .no{color:var(--bad)}
+.sortc{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px auto 0;background:var(--card);border-radius:26px;box-shadow:0 6px 0 var(--line),inset 0 0 0 3px var(--line);padding:18px 26px;max-width:380px;text-align:center}
+.sortc .e{font-size:64px;line-height:1}
+.sortc b{font:800 26px/1.2 Rubik,sans-serif}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.bin{min-height:96px;border-radius:24px;font:800 22px/1.2 Rubik,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bin.yes{background:var(--mint);box-shadow:0 4px 0 #9fdcbc}
+.bin.no{background:#ffe3ea;box-shadow:0 4px 0 #ffb3c4}
+.bin span{font-size:36px}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.shelf span{background:var(--line);border-radius:12px;padding:4px 10px;font-size:15px;font-weight:800}
+.shelf span.y{background:var(--mint)}.shelf span.n{background:#ffe3ea}
+.ord{display:grid;gap:10px;margin-top:14px}
+.ord .opt{flex-direction:row;justify-content:flex-start;text-align:left;min-height:72px;gap:14px}
+.ord .opt .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--line);display:grid;place-items:center;font:800 22px Rubik,sans-serif}
+.ord .opt.sel .num{background:var(--sunInk);color:#fff}
+.studio{text-align:center;margin-top:14px}
+.line{font:800 clamp(24px,3.6vw,32px)/1.35 Rubik,sans-serif;background:var(--pink);border-radius:22px;padding:16px 20px;margin:0 auto;max-width:720px}
+.count{font:800 96px/1 Rubik,sans-serif;color:var(--sunInk);margin:10px 0;min-height:100px}
+.rec{display:inline-flex;align-items:center;gap:10px;font:800 26px Rubik,sans-serif;color:var(--bad)}
+.rec i{width:22px;height:22px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.chk{display:grid;gap:10px;margin-top:14px}
+.chk button{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border-radius:20px;padding:12px 16px;box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font-weight:800;font-size:19px;min-height:64px}
+.chk button .bx{flex:none;width:38px;height:38px;border-radius:12px;background:var(--line);display:grid;place-items:center;font-size:24px;color:#fff}
+.chk button[aria-pressed=true]{background:var(--mint)}
+.chk button[aria-pressed=true] .bx{background:var(--ok)}
+.win{text-align:center;padding:10px 0}
+.win .bdgbig{display:inline-block;position:relative;background:var(--lav);border-radius:30px;padding:14px 22px}
+.win .bdgbig .p{position:absolute;right:10px;top:6px;font-size:44px}
+.win .q{font:800 clamp(30px,5vw,44px)/1.15 Rubik,sans-serif;margin:8px 0}
+.dadhint{background:#fff6dc;border-radius:16px;padding:9px 14px;font-weight:700;font-size:15px;color:#6b5320;margin:0 0 14px}
+.grp{margin-top:14px}
+.grp h3{font:800 18px Rubik,sans-serif;margin:0 0 8px;color:var(--sunInk)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;padding:8px 16px;border-radius:18px;background:var(--card);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font-weight:800;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.chip svg{width:40px;height:40px}
+.chip[aria-pressed=true]{background:var(--pink);box-shadow:0 3px 0 #ff9ec4,inset 0 0 0 3px #ff9ec4}
+.slots{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.slot{min-width:120px;border-radius:20px;padding:10px 12px;background:var(--lav);font-weight:800;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 2px transparent}
+.slot[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sunInk)}
+.slot.ok{background:var(--mint)}
+.slot svg{width:56px;height:56px}
+.frames{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.frame{position:relative;border-radius:20px;padding:12px;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 3px rgba(74,42,107,.12)}
+.frame .fpl{position:absolute;right:10px;top:8px;font-size:34px}
+.frame .stars{position:absolute;left:12px;top:10px;color:#ffe9a8;letter-spacing:6px}
+.frame .fh{display:flex;align-items:flex-end;gap:2px;margin-top:30px;min-height:70px}
+.frame .fh svg{width:64px;height:64px}
+.frame .fcap{font-weight:700;font-size:15px;line-height:1.3}
+.frame .fcap b{display:block;font:800 16px Rubik,sans-serif}
+.frame.cur{box-shadow:inset 0 0 0 4px var(--sunInk)}
+.frame.shot{box-shadow:inset 0 0 0 4px var(--ok)}
+.shotbtn{margin-top:8px}
+.script{display:grid;gap:10px;margin-top:14px}
+.script div{border-radius:18px;padding:12px 16px;font-weight:800;font-size:21px;line-height:1.35}
+.script div small{display:block;font:800 14px Rubik,sans-serif;opacity:.75}
+.script .d{background:#fff1c9;margin-right:15%}
+.script .a{background:var(--pink);margin-left:15%}
+.flash{animation:flash .9s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 var(--ok)}100%{box-shadow:0 0 0 14px transparent}}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+.burst i{position:absolute;top:-20px;width:14px;height:14px;border-radius:4px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.splash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:linear-gradient(150deg,#ffe0f0,#efe3ff 50%,#dff4ff);overflow:auto}
+.splash[hidden]{display:none}
+.splashIn{text-align:center;max-width:680px}
+.splash h1{font-size:clamp(38px,8vw,60px)}
+.splash p{font-size:20px;font-weight:800;color:var(--sunInk);opacity:.85}
+.crew{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:4px;margin:10px 0}
+.crew span{position:relative;animation:bob 2.4s ease-in-out infinite}
+.crew span:nth-child(2){animation-delay:.3s}.crew span:nth-child(3){animation-delay:.6s}.crew span:nth-child(4){animation-delay:.9s}
+.crew em{position:absolute;right:0;top:0;font-style:normal;font-size:30px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.go{font:800 28px Rubik,sans-serif;padding:16px 44px;border-radius:999px;background:var(--sunInk);color:#fff;margin-top:14px;box-shadow:0 6px 0 #2f1a46}
+@media (prefers-reduced-motion:reduce){.hang,.crew span,.rec i{animation:none}.burst{display:none}}
+@media (max-width:700px){.stage{grid-template-columns:minmax(0,1fr)}.buddy{display:flex;justify-content:center}.say::before{display:none}.hang{display:none}.mis{grid-template-columns:64px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div class="splashIn">
+  <div class="crew" id="splashCrew"></div>
+  <h1 style="color:var(--sunInk)">Школа блогера</h1>
+  <p>Аріно, сьогодні ти — режисерка! Обереш героїв, складеш план фільму і знімеш його сама.</p>
+  <button class="go" id="goBtn">Знімаємо! 🎬</button>
+</div></div>
+
+<header class="top">
+  <div class="topin">
+    <div>
+      <h1>Школа блогера <span class="sign">Блок 2 · «Я — режисерка»</span></h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sStars">0</b><span>зірочок</span></div>
+      <div class="stat"><b id="sDone">0/6</b><span>місій</span></div>
+    </div>
+    <div class="tools">
+      <a class="pill" href="../../" data-go="hub">🏠 Школа</a>
+      <a class="pill" href="../" data-go="blog">🎬 Блоки</a>
+      <button class="pill" id="mapBtn">🗺️ Мапа</button>
+      <button class="pill" id="sndBtn" aria-pressed="true">🔊 Голос</button>
+      <button class="pill" id="liveBtn" aria-pressed="true">Разом онлайн ✓</button>
+    </div>
+  </div>
+</header>
+<p class="note" id="liveNote" role="status"></p>
+<p class="note" id="sndNote" role="status"></p>
+
+<main><div id="view"></div></main>
+<div class="burst" id="burst"></div>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newId=()=>Math.random().toString(36).slice(2,10);
+
+/* ---------- персонажі (ті самі, що в абетці) ---------- */
+const EYES=y=>`<circle cx="40" cy="${y}" r="8.5" fill="#fff"/><circle cx="60" cy="${y}" r="8.5" fill="#fff"/><circle cx="41" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="61" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="43" cy="${y}" r="1.7" fill="#fff"/><circle cx="63" cy="${y}" r="1.7" fill="#fff"/>`;
+const BLUSH=y=>`<ellipse cx="31" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/><ellipse cx="69" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/>`;
+const SMILE=y=>`<path d="M44 ${y} Q50 ${y+6} 56 ${y}" stroke="#2b2340" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const svgW=(sz,inner)=>`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">${inner}</svg>`;
+const spider=(c,sz)=>svgW(sz,`<g stroke="#3b2d55" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M30 54Q14 42 6 50"/><path d="M30 62Q12 60 5 70"/><path d="M33 70Q19 78 15 90"/><path d="M36 46Q24 30 14 32"/><path d="M70 54Q86 42 94 50"/><path d="M70 62Q88 60 95 70"/><path d="M67 70Q81 78 85 90"/><path d="M64 46Q76 30 86 32"/></g><ellipse cx="50" cy="60" rx="27" ry="25" fill="${c}"/><ellipse cx="50" cy="70" rx="15" ry="9" fill="#fff" opacity=".25"/>${EYES(55)}${BLUSH(68)}${SMILE(69)}`);
+const cat=(c,sz)=>svgW(sz,`<path d="M20 44L25 12L46 30Z" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><path d="M80 44L75 12L54 30Z" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><path d="M27 36L28 21L39 30Z" fill="#ffc2d9"/><path d="M73 36L72 21L61 30Z" fill="#ffc2d9"/><ellipse cx="50" cy="58" rx="35" ry="30" fill="${c}" stroke="#e3d6f0" stroke-width="2"/><ellipse cx="38" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><ellipse cx="62" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><circle cx="40" cy="52" r="2" fill="#fff"/><circle cx="64" cy="52" r="2" fill="#fff"/><path d="M47 64L53 64L50 68Z" fill="#ff7aa8"/><path d="M50 68Q46 74 41 70M50 68Q54 74 59 70" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><g stroke="#2b2340" stroke-width="1.6" stroke-linecap="round" opacity=".55"><path d="M12 60L28 62"/><path d="M13 68L28 66"/><path d="M88 60L72 62"/><path d="M87 68L72 66"/></g>${BLUSH(66)}`);
+const squish=(c,sz)=>svgW(sz,`<circle cx="30" cy="30" r="9" fill="${c}"/><circle cx="70" cy="30" r="9" fill="${c}"/><path d="M14 64C14 36 30 24 50 24C70 24 86 36 86 64C86 82 72 90 50 90C28 90 14 82 14 64Z" fill="${c}"/><ellipse cx="50" cy="74" rx="20" ry="12" fill="#fff" opacity=".45"/><path d="M34 56Q39 50 44 56M56 56Q61 50 66 56" stroke="#2b2340" stroke-width="3.2" fill="none" stroke-linecap="round"/>${BLUSH(63)}${SMILE(62)}`);
+const hero=(c,sz)=>svgW(sz,`<rect x="16" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="73" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="16" y="70" width="11" height="8" rx="2" fill="#f6cfa8"/><rect x="73" y="70" width="11" height="8" rx="2" fill="#f6cfa8"/><rect x="30" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="51" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="28" y="45" width="44" height="32" rx="4" fill="${c[0]}"/><path d="M50 52L53 58L60 59L55 64L56 71L50 67L44 71L45 64L40 59L47 58Z" fill="#fff" opacity=".85"/><rect x="31" y="9" width="38" height="34" rx="5" fill="#f6cfa8"/><rect x="29" y="5" width="42" height="12" rx="4" fill="${c[1]}"/><rect x="58" y="13" width="20" height="6" rx="3" fill="${c[1]}"/><rect x="39" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><rect x="55" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><path d="M43 36Q50 41 57 36" stroke="#2b2340" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
+const DRAW={spider,cat,squish,hero};
+const pal=(w,sz)=>DRAW[w[0]](w[1],sz);
+
+/* Кадри для завдань «Який кадр кращий?»: іграшка-сквіш на столі */
+function scene(kind){
+  const toy=(x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${squish("#ff9ec4",100).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</svg>`;
+  let inner=`<rect width="160" height="110" fill="#fde9f3"/><rect x="104" y="10" width="40" height="36" rx="4" fill="#dff4ff" stroke="#e3d6f0" stroke-width="3"/><rect y="78" width="160" height="32" fill="#e9cfae"/>`;
+  if(kind==="far")inner+=toy(70,58,22);
+  else if(kind==="cut")inner+=toy(122,22,62);
+  else inner+=toy(48,20,64);
+  let st="";
+  if(kind==="dark")st="filter:brightness(.32) saturate(.6)";
+  if(kind==="blur")st="filter:blur(3px)";
+  const g=kind==="tilt"?`<g transform="rotate(16 80 55) scale(1.12) translate(-9 -6)">${inner}</g>`:inner;
+  return`<svg viewBox="0 0 160 110" style="${st}" aria-hidden="true">${g}</svg>`;
+}
+
+/* ---------- зміст блоку 2 «Я — режисерка» (урок онлайн: Аріна вдома з іграшками, тато — у дзвінку) ---------- */
+const MAX=["hero",["#7b5cff","#ff6fa8"]],MUR=["cat","#ffb36b"],GUD=["spider","#8f6bff"],ZEF=["squish","#ff9ec4"],LIZ=["hero",["#2fb3a3","#ffcf3f"]],SON=["spider","#ff7fb0"];
+const KINDS=[["squish","#ff9ec4","Сквіш"],["cat","#ffb36b","Котик"],["spider","#8f6bff","Павучок"],["hero",["#2fb3a3","#ffcf3f"],"Кубик-герой"],["toy","🧸","Інша іграшка"]];
+const NAMES=["Пушок","Зефірка","Ґудзик","Мурчик","Бублик","Кнопка","Ягідка","Хмаринка","Макс","Ліза","Сонечко","Шоколадка"];
+const TRAITS=[["🗺️","любить пригоди","люблю пригоди"],["😂","любить жартувати","люблю жартувати"],["🙈","трохи соромиться","трохи соромлюся"],["😴","любить поспати","люблю поспати"],["🍬","любить солодке","люблю солодке"],["💃","любить танцювати","люблю танцювати"]];
+const PLACES=[["🪑","Стіл-місто","#fff1c9"],["🛋️","Ліс із подушок","#dff7ec"],["📦","Замок із коробки","#efe6ff"],["🛏️","Гори з ковдри","#e3f1ff"],["🪟","Підвіконня-космос","#2b2350"]];
+const EVENTS=[["прокидаються вранці","зустрічаються вперше","знаходять загадкову коробку"],["шукають скарб","щось губиться","приходить новий гість","грають у схованки"],["стають друзями","влаштовують свято","знаходять скарб","лягають спати"]];
+const SCN=["Початок","Середина","Кінець"];
+const LIKES=[["💡","Світло"],["📱","Рівний кадр"],["🗣️","Голоси героїв"],["📖","Історія"],["😂","Було смішно"],["🔍","Великий план"]];
+const WISHES=[["🔊","Говорити голосніше"],["📱","Тримати рівніше"],["🔍","Більше великих планів"],["⏱️","Не поспішати"],["💡","Більше світла"]];
+const SHOOT_TIPS=["Привітайся з глядачами й покажи місце здалеку — загальний план.","Тут найцікавіше! Підійди ближче до героїв — великий план.","Покажи радість героїв близько і попрощайся з глядачами."];
+const okHero=h=>h&&h.k>=0&&h.n>=0&&h.t>=0;
+const readyHeroes=()=>ST.heroes.filter(okHero);
+const heroSvg=(h,sz)=>h.k===4?`<span style="font-size:${Math.round(sz*.78)}px;line-height:1">🧸</span>`:pal([KINDS[h.k][0],KINDS[h.k][1]],sz);
+const names=()=>{const n=readyHeroes().map(h=>NAMES[h.n]);return n.length?n.length>1?n.slice(0,-1).join(", ")+" і "+n[n.length-1]:n[0]:"герої"};
+const firstHero=()=>readyHeroes()[0]||null;
+const okScene=c=>c&&c.p>=0&&c.e>=0;
+function frame(i,sz){const c=ST.story[i]||{},pl=c.p>=0?PLACES[c.p]:null,dark=c.p===4;
+return`<div class="frame" style="background:${pl?pl[2]:"#f6f1fb"};color:${dark?"#fff":"var(--ink)"}"><span class="fpl">${pl?pl[0]:"❔"}</span>${dark?`<span class="stars">✦ ✧ ✦</span>`:""}
+<div class="fh">${readyHeroes().map(h=>heroSvg(h,sz)).join("")||"<span style='opacity:.5'>герої</span>"}</div>
+<div class="fcap"><b>Сцена ${i+1} · ${SCN[i]}</b>${pl?`${esc(pl[1])}: `:""}${c.e>=0?`${esc(names())} ${esc(EVENTS[i][c.e])}`:"…"}</div></div>`}
+const M=[
+{t:"Розминка",d:"Пригадуємо блок 1",w:MAX,p:"🎬",dad:"Читайте питання разом. Якщо Аріна помилилась, не підказуйте одразу: хай спробує ще раз.",steps:[
+ {k:"card",txt:"Привіт, режисерко! Я Макс. Сьогодні ти знімеш власний фільм! Але спершу пригадаймо, чого ти навчилась минулого разу."},
+ {k:"img",q:"Який кадр знятий правильно?",o:["dark","good"],ok:1,why:"Так! Камера любить світло."},
+ {k:"pick",q:"Що з цього — секретик, який не показуємо?",o:[["🧸","Моя іграшка"],["🏠","Моя адреса"],["🎨","Мій малюнок"]],ok:1,why:"Правильно! Адреса — це секретик."},
+ {k:"pick",q:"Як зробити, щоб відео не трусилося?",o:[["🏃","Бігати з телефоном"],["📚","Поставити телефон на книжки"],["🤸","Тримати однією рукою"]],ok:1,why:"Супер! На книжках телефон стоїть рівно."},
+ {k:"pick",q:"Що кажуть на самому початку відео?",o:[["🚪","Бувайте!"],["🤷","Ой, усе."],["👋","Привіт! Сьогодні я покажу…"]],ok:2,why:"Так! Спочатку вітаємось."}]},
+{t:"Мої герої",d:"Обираємо акторів для фільму",w:MUR,p:"🧸",dad:"Аріна обирає героїв на планшеті, а ви бачите її вибір у себе. Потім попросіть принести цих іграшок і показати вам у камеру дзвінка.",steps:[
+ {k:"card",txt:"Мур-мяу! Кожен фільм починається з <b>героїв</b>. Обери 2 або 3 своїх іграшки, дай кожній ім’я і характер."},
+ {k:"heroes",q:"Створи своїх героїв:"},
+ {k:"card",txt:()=>`Чудова команда! Тепер знайди вдома: <b>${esc(names())}</b>. Постав їх поруч і покажи татові в камеру!`},
+ {k:"say",q:"Познайом тата зі своїми героями:",line:()=>readyHeroes().map(h=>`Це ${NAMES[h.n]} — ${TRAITS[h.t][1]}.`).join(" ")||"Це мої герої!"}]},
+{t:"Розкадровка",d:"Малюємо план фільму",w:GUD,p:"🗒️",dad:"Допомагайте питаннями: «А що буде далі?», «Де це станеться?». Вибирає Аріна.",steps:[
+ {k:"card",txt:"Привіт! Я Ґудзик. Перед зйомкою режисери складають <b>розкадровку</b>: це як комікс, де видно, що буде в кожній сцені."},
+ {k:"story",q:"Склади свій фільм із трьох сцен:"},
+ {k:"board",txt:"Ось план твого фільму! За ним ти зніматимеш."}]},
+{t:"Близько чи далеко",d:"Загальний і великий план",w:ZEF,p:"🔍",dad:"Попросіть Аріну показати героя в камеру дзвінка спочатку здалеку, потім зовсім близько. Так вона відчує різницю на власні очі.",steps:[
+ {k:"card",txt:"Я Зефірка! Є два чарівні кадри. <b>Загальний план</b> — здалеку: видно, де герої. <b>Великий план</b> — близько: видно, що герой відчуває."},
+ {k:"img",q:"Де загальний план — видно всю кімнату?",o:["wide","close"],ok:0,why:"Так! Здалеку видно, де ми."},
+ {k:"img",q:"Герой дуже радіє! Який кадр покаже його усмішку?",o:["wide","close"],ok:1,why:"Правильно! Великий план показує емоції."},
+ {k:"pick",q:"На початку фільму показуємо, де ми. Який план?",o:[["🏞️","Загальний — здалеку"],["🔍","Великий — близько"]],ok:0,why:"Супер! Спочатку показуємо місце."},
+ {k:"pick",q:"Герой знайшов скарб і дивується! Який план?",o:[["🏞️","Загальний — здалеку"],["🔍","Великий — близько"]],ok:1,why:"Так! Близько видно, як він дивується."},
+ {k:"card",txt:"Спробуй зараз: покажи свого героя татові в камеру — спочатку <b>здалеку</b>, а потім <b>зовсім близько</b>!"}]},
+{t:"Голос героя",d:"Озвучуємо іграшки",w:LIZ,p:"🎙️",dad:"Тут ви граєте разом: ви озвучуєте котика Мурчика з екрана, а Аріна — свого героя. Сміятися дозволено!",steps:[
+ {k:"card",txt:"Я Ліза! У мультиках герої говорять різними голосами. Спробуймо всі по черзі!"},
+ {k:"say",q:"Скажи тоненько, як маленька мишка:",line:()=>"Привіт! Я шукаю сир!"},
+ {k:"say",q:"А тепер басом, як великий ведмідь:",line:()=>"Хто тут? Я великий ведмідь!"},
+ {k:"say",q:"Пошепки, ніби хтось спить:",line:()=>"Тссс… тут хтось спить…"},
+ {k:"say",q:"Як робот:",line:()=>"Я — ро-бот. Ска-ну-ю кім-на-ту."},
+ {k:"script",q:"Сценка з татом! Тато озвучує котика Мурчика, а ти — свого героя:",lines:()=>{const h=firstHero(),n=h?NAMES[h.n]:"Пушок",t=h?TRAITS[h.t][2]:"люблю пригоди";return[["d","Мурчик (тато)","Мяу! Привіт! А ти хто?"],["a",n+" (Аріна)",`Привіт! Я ${n}, і я ${t}!`],["d","Мурчик (тато)","Ого! Підемо разом шукати пригоди?"],["a",n+" (Аріна)","Так! Ходімо!"]]}},
+ {k:"card",txt:"Придумай кожному герою свій голос — тоді глядачі одразу впізнають, хто говорить!"}]},
+{t:"Знімальний день",d:"Знімаємо фільм за планом",w:SON,p:"🎥",dad:"Аріна знімає сама на телефон, а ви підказуєте через дзвінок. Найкраще, коли телефон стоїть на книжках. Після зйомки попросіть дорослого поруч надіслати вам відео в месенджер і подивіться разом.",steps:[
+ {k:"card",txt:"Я павучиха Сонечко. Сьогодні ти знімаєш свій фільм! Спершу підготуй знімальний майданчик."},
+ {k:"check",q:"Майданчик готовий?",items:["💡 Світло: біля вікна або лампа","📚 Телефон стоїть рівно на книжках","🔇 Тиша: телевізор і музику вимкнено","🧸 Герої на своїх місцях","🔒 У кадрі немає секретиків"]},
+ {k:"shoot",q:"Знімай сцену за сценою за своєю розкадровкою:"},
+ {k:"card",txt:"Фільм знято! Попроси дорослого поруч надіслати відео татові, і подивіться його разом."},
+ {k:"review",q:"Подивились? Тепер «зірочка й бажання»:"}]}
+];
+const BADGE=i=>({w:M[i].w,p:M[i].p});
+
+/* ---------- стан ---------- */
+const freshMS=()=>({st:0,pick:-1,wrong:[],si:0,sres:[],sbad:false,ord:[],sh:[],say:0,chk:[],tried:false,fin:false,hs:0,sc:0,shot:[]});
+const blankHeroes=()=>[0,1,2].map(()=>({k:-1,n:-1,t:-1})),blankStory=()=>[0,1,2].map(()=>({p:-1,e:-1}));
+let ST={v:-1,ms:freshMS(),done:[],stars:0,heroes:blankHeroes(),story:blankStory()};
+try{const ls=localStorage.getItem("blog2-state");if(ls)apply(JSON.parse(ls),true)}catch(e){}
+function persist(){try{localStorage.setItem("blog2-state",JSON.stringify(ST))}catch(e){}}
+
+/* ---------- голос: інструкції — голос пристрою, похвала — записаний голос з абетки ---------- */
+let mute=false;try{mute=localStorage.getItem("abetka-mute")==="1"}catch(e){}
+let voice=null;
+function rank(v){let r=0;const n=v.name||"";if(/enhanced|premium|natural|neural|online|покращ|преміум/i.test(n))r+=10;if(/google|microsoft/i.test(n))r+=4;if(/^uk-UA$/i.test(v.lang))r+=2;return r}
+function findVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^uk/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));voice=vs[0]||null}catch(e){voice=null}renderSnd()}
+try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}
+setTimeout(findVoice,0);setTimeout(findVoice,1500);
+function renderSnd(){$("sndBtn").setAttribute("aria-pressed",!mute);$("sndBtn").textContent=mute?"🔇 Голос":"🔊 Голос";
+$("sndNote").textContent=!mute&&!voice?"🔈 Похвала звучить завжди. Щоб і завдання читались уголос, додайте на пристрій український голос: Параметри → Доступність → Озвучений вміст → Голоси → Українська (Lesya).":""}
+$("sndBtn").onclick=()=>{mute=!mute;try{localStorage.setItem("abetka-mute",mute?"1":"0")}catch(e){}stopTalk();renderSnd()};
+const plain=h=>String(h).replace(/<[^>]+>/g,"");
+function stopTalk(){try{speechSynthesis.cancel()}catch(e){}playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]}
+function talk(text){if(mute||!voice)return;stopTalk();try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice.lang;u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let AC=null,BUF=null,VX=null,playing=[];
+try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!AC)return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
+addEventListener("pointerdown",unlockAudio,{capture:true});
+(async()=>{try{if(!AC)return;const [j,w]=await Promise.all([fetch("../../audio/voice.json").then(r=>r.json()),fetch("../../audio/voice.wav").then(r=>r.arrayBuffer())]);BUF=await new Promise((ok,no)=>{const p=AC.decodeAudioData(w,ok,no);if(p&&p.then)p.then(ok,no)});VX=j}catch(e){}})();
+const PRAISE=["молодець, аріно","чудово, аріно","розумниця","супер"];
+function praise(after){if(mute)return;const k=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+if(BUF&&VX&&VX[k]){stopTalk();try{AC.resume();const [o,d]=VX[k];const s=AC.createBufferSource();s.buffer=BUF;s.connect(AC.destination);s.start(AC.currentTime+.05,o,d);playing.push(s);if(after)setTimeout(()=>talk(after),(d+.3)*1000)}catch(e){}return}
+talk(k+(after?". "+after:""))}
+function burst(){const b=$("burst");const cols=["#ff9ec4","#8f6bff","#ffcf3f","#43c59e","#3f6fe0"];b.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join("");setTimeout(()=>b.innerHTML="",2200)}
+
+/* ---------- відмальовка ---------- */
+const view=$("view");
+function render(){$("sStars").textContent=ST.stars;$("sDone").textContent=ST.done.length+"/"+M.length;
+if(ST.v<0)return renderMap();renderMission()}
+function badgeHtml(i,sz,cls){const b=BADGE(i);return`<div class="bdg ${cls||""}">${pal(b.w,sz)}<span class="p">${b.p}</span><div>${esc(M[i].t)}</div></div>`}
+function renderMap(){
+view.innerHTML=`<div class="card" style="margin-bottom:18px"><h2>Блок 2 · «Я — режисерка»</h2><p style="margin:0;font-weight:700;color:var(--soft)">Шість місій, приблизно 45 хвилин. Наприкінці Аріна знімає власний фільм за своєю розкадровкою.</p></div>
+<div class="map">${M.map((m,i)=>`<button class="mis${ST.done.includes(i)?" done":""}" data-m="${i}">${pal(m.w,78)}<span><span class="n">Місія ${i+1} ${m.p}</span><span class="t">${esc(m.t)}</span><span class="d">${esc(m.d)}</span></span></button>`).join("")}</div>
+${readyHeroes().length?`<div class="card" style="margin-top:18px"><h2>Мої герої</h2><div class="slots">${readyHeroes().map(h=>`<div class="slot ok">${heroSvg(h,56)}<span>${esc(NAMES[h.n])}</span><small>${esc(TRAITS[h.t][1])}</small></div>`).join("")}</div></div>`:""}
+${ST.story.some(okScene)?`<div class="card" style="margin-top:18px"><h2>Мій фільм</h2><div class="frames">${[0,1,2].map(i=>frame(i,56)).join("")}</div></div>`:""}
+<div class="card" style="margin-top:18px"><h2>Мої значки режисерки</h2><div class="badges">${M.map((m,i)=>badgeHtml(i,80,ST.done.includes(i)?"":"no")).join("")}</div></div>
+<details class="card dad"><summary>Для тата: як провести цей урок на відстані</summary>
+<ul class="tips">
+<li><b>Два пристрої в Аріни.</b> Планшет — для сайту й дзвінка з вами, телефон — для зйомки. Якщо дзвінок іде на тому ж планшеті, увімкніть «картинку в картинці», щоб бачити одне одного поверх сайту.</li>
+<li><b>Ви — режисер-наставник.</b> Усе руками робить Аріна: приносить іграшки, будує майданчик, знімає. Ви ставите питання й хвалите. У кожній місії вгорі є жовта підказка «Тато», що робити саме вам.</li>
+<li><b>Показуємо в камеру.</b> У місіях 2 і 4 Аріна показує вам іграшки й «великий/загальний план» прямо в камеру дзвінка, тож ви бачите її майданчик.</li>
+<li><b>Сценка вдвох.</b> У місії 5 ви озвучуєте котика Мурчика з екрана, Аріна — свого героя. Це найвеселіша частина уроку.</li>
+<li><b>Відео надсилає дорослий поруч.</b> Після зйомки хай мама чи інший дорослий надішле вам ролик у сімейний чат. Ви дивитесь разом у дзвінку й робите «зірочку й бажання».</li>
+<li><b>Якщо час закінчився.</b> Зйомку (місія 6) можна доробити до наступного уроку: розкадровка й герої збережуться на сайті.</li>
+</ul></details>`;
+view.querySelectorAll(".mis").forEach(b=>b.onclick=()=>openMission(+b.dataset.m));}
+
+function openMission(i){ST.v=i;ST.ms=freshMS();enterStep(true);commit();scrollTo({top:0,behavior:"smooth"})}
+/* підготовка кроку на «своєму» пристрої (перемішування) і читання вголос */
+function enterStep(speakIt){const s=M[ST.v].steps[ST.ms.st];if(!s)return;
+if(s.k==="order")ST.ms.sh=shuffle([0,1,2]);
+if(speakIt&&!ST.ms.fin){const t=s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q||"";setTimeout(()=>talk(t),250)}}
+function next(){const m=M[ST.v],ms=ST.ms;if(ms.st+1>=m.steps.length){ms.fin=true;if(!ST.done.includes(ST.v))ST.done.push(ST.v);commit();burst();praise("Місію виконано!");return}
+const st=ms.st+1;ST.ms=freshMS();ST.ms.st=st;enterStep(true);commit()}
+function star(){ST.stars++}
+
+function renderMission(){const m=M[ST.v],ms=ST.ms,s=m.steps[ms.st];
+const head=`<div class="mhead">${pal(m.w,52)}<h2>Місія ${ST.v+1}: ${esc(m.t)}</h2><div class="dots">${m.steps.map((x,i)=>`<i class="${i<ms.st||ms.fin?"on":i===ms.st?"cur":""}"></i>`).join("")}</div></div>${m.dad&&!ms.fin?`<p class="dadhint">👨 Тато: ${esc(m.dad)}</p>`:""}`;
+if(ms.fin){const i=ST.v;view.innerHTML=`<div class="card">${head}<div class="win"><div class="bdgbig">${pal(m.w,150)}<span class="p">${m.p}</span></div><div class="q">Місію виконано!</div><p style="font-weight:800;font-size:20px;margin:0">Новий значок: «${esc(m.t)}»</p>
+<div class="row c">${i+1<M.length?`<button class="btn main big" id="nextM">Наступна місія ▶</button>`:""}<button class="btn big" id="toMap">🗺️ На мапу</button></div></div></div>`;
+if($("nextM"))$("nextM").onclick=()=>openMission(i+1);$("toMap").onclick=()=>{ST.v=-1;commit()};return}
+let body="";
+const bub=t=>`<div class="say">${t} <button class="pill" style="background:#fff;min-height:36px;padding:4px 12px;font-size:14px" id="hear">🔊</button></div>`;
+const tx=x=>typeof x==="function"?x():x;
+if(s.k==="card")body=bub(tx(s.txt))+`<div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`;
+else if(s.k==="pick"||s.k==="img"){const solved=s.ok<0?ms.pick>=0:ms.pick===s.ok;
+ body=bub(esc(s.q))+`<div class="opts">${s.o.map((o,i)=>{const c=solved&&(s.ok<0?i===ms.pick:i===s.ok)?" right":ms.wrong.includes(i)?" wrong":"";
+ return s.k==="img"?`<button class="opt${c}" data-i="${i}">${scene(o)}<span>Кадр ${i+1}</span></button>`:`<button class="opt${c}" data-i="${i}"><span class="e">${o[0]}</span>${esc(o[1])}</button>`}).join("")}</div>
+ <div class="msg">${solved?`<span class="ok">${esc(s.why)}</span>`:ms.wrong.length?`<span class="no">Ой, подивись ще раз уважно 🙂</span>`:""}</div>${solved?`<div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`:""}`}
+else if(s.k==="sort"){const it=s.items[ms.si],done=ms.si>=s.items.length;
+ body=bub(esc(s.q))+(done?`<div class="msg"><span class="ok">Усі картки розкладено! Ти знаєш свої секретики 🔒</span></div>`:`<div class="sortc"><span class="e">${it[0]}</span><b>${esc(it[1])}</b></div>
+ <div class="bins"><button class="bin yes" data-b="1"><span>👍</span>Можна показати</button><button class="bin no" data-b="0"><span>🔒</span>Секретик</button></div>
+ <div class="msg">${ms.sbad?`<span class="no">${it[2]?"Це можна показати 🙂":"Ні-ні, це секретик! Його не показуємо 🔒"}</span>`:""}</div>`)+
+ `<div class="shelf">${ms.sres.map(i=>`<span class="${s.items[i][2]?"y":"n"}">${s.items[i][0]} ${esc(s.items[i][1])}</span>`).join("")}</div>`+(done?`<div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`:"")}
+else if(s.k==="order"){const done=ms.ord.length>=3;
+ body=bub(esc(s.q))+`<div class="ord">${ms.sh.map(i=>{const pos=ms.ord.indexOf(i);return`<button class="opt${pos>=0?(done?" right":" sel"):ms.wrong.includes(i)?" wrong":""}" data-i="${i}"><span class="num">${pos>=0?pos+1:"?"}</span>${esc(s.items[i])}</button>`}).join("")}</div>
+ <div class="msg">${done?`<span class="ok">Ура! Історія склалася: початок, середина, кінець!</span>`:ms.wrong.length?`<span class="no">Майже! Подумай, що буває спочатку 🙂</span>`:""}</div>${done?`<div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`:""}`}
+else if(s.k==="say"){
+ body=bub(esc(s.q))+`<div class="studio"><div class="line">${esc(s.line())}</div><div class="count" id="cnt">${ms.say===3?"⭐":""}</div>
+ ${ms.say===0?`<button class="btn main big" id="sayGo">🎬 Камера! Мотор!</button>`:ms.say===1?`<button class="btn good big" id="sayOk">Я сказала! ⭐</button>`:`<div class="msg"><span class="ok">Ти справжня блогерка! 🎉</span></div><div class="row c"><button class="btn big" id="sayAgain">Ще раз</button><button class="btn main big" id="nx">Далі ▶</button></div>`}</div>`}
+else if(s.k==="check"){const all=ms.chk.length>=s.items.length;
+ body=bub(esc(s.q))+`<div class="chk">${s.items.map((t,i)=>`<button data-i="${i}" aria-pressed="${ms.chk.includes(i)}"><span class="bx">${ms.chk.includes(i)?"✓":""}</span>${esc(t)}</button>`).join("")}</div>
+ <div class="row c">${all?`<button class="btn good big" id="nx">Майданчик готовий ▶</button>`:`<p style="font-weight:800;color:var(--soft)">Зроблено ${ms.chk.length} з ${s.items.length}. Відмічай, коли все готово.</p>`}</div>`}
+else if(s.k==="heroes"){const hs=ms.hs,h=ST.heroes[hs],n=readyHeroes().length;
+ body=bub(esc(s.q))+`<div class="slots">${ST.heroes.map((x,i)=>`<button class="slot${okHero(x)?" ok":""}" data-slot="${i}" aria-pressed="${i===hs}">${x.k>=0?heroSvg(x,56):"<span style='font-size:40px'>➕</span>"}<span>${x.n>=0?esc(NAMES[x.n]):"Герой "+(i+1)}</span>${okHero(x)?`<small>${esc(TRAITS[x.t][1])}</small>`:""}</button>`).join("")}</div>
+ <div class="grp"><h3>Хто це?</h3><div class="chips">${KINDS.map((k,i)=>`<button class="chip" data-f="k" data-i="${i}" aria-pressed="${h.k===i}">${i===4?"🧸":pal([k[0],k[1]],40)}${esc(k[2])}</button>`).join("")}</div></div>
+ <div class="grp"><h3>Як звати?</h3><div class="chips">${NAMES.map((nm,i)=>`<button class="chip" data-f="n" data-i="${i}" aria-pressed="${h.n===i}">${esc(nm)}</button>`).join("")}</div></div>
+ <div class="grp"><h3>Який характер?</h3><div class="chips">${TRAITS.map((t,i)=>`<button class="chip" data-f="t" data-i="${i}" aria-pressed="${h.t===i}">${t[0]} ${esc(t[1])}</button>`).join("")}</div></div>
+ <div class="row c">${n>=2?`<button class="btn main big" id="nx">Моя команда готова ▶</button>`:`<p style="font-weight:800;color:var(--soft)">Створи хоча б двох героїв (зараз ${n}).</p>`}</div>`}
+else if(s.k==="story"){const sc=ms.sc,c=ST.story[sc],all=ST.story.every(okScene);
+ body=bub(esc(s.q))+`<div class="frames">${[0,1,2].map(i=>`<button style="text-align:left;padding:0" data-scene="${i}">${frame(i,56).replace('class="frame"','class="frame'+(i===sc?" cur":"")+'"')}</button>`).join("")}</div>
+ <div class="grp"><h3>Сцена ${sc+1} · ${SCN[sc]}: де це відбувається?</h3><div class="chips">${PLACES.map((p,i)=>`<button class="chip" data-f="p" data-i="${i}" aria-pressed="${c.p===i}">${p[0]} ${esc(p[1])}</button>`).join("")}</div></div>
+ <div class="grp"><h3>Що відбувається?</h3><div class="chips">${EVENTS[sc].map((e,i)=>`<button class="chip" data-f="e" data-i="${i}" aria-pressed="${c.e===i}">${esc(names())} ${esc(e)}</button>`).join("")}</div></div>
+ <div class="row c">${all?`<button class="btn main big" id="nx">План фільму готовий ▶</button>`:`<p style="font-weight:800;color:var(--soft)">Заповни всі три сцени.</p>`}</div>`}
+else if(s.k==="board"){body=bub(tx(s.txt))+`<div class="frames">${[0,1,2].map(i=>frame(i,64)).join("")}</div><div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`}
+else if(s.k==="shoot"){const all=ms.shot.length>=3;
+ body=bub(esc(s.q))+`<div class="frames">${[0,1,2].map(i=>`<div>${frame(i,56).replace('class="frame"','class="frame'+(ms.shot.includes(i)?" shot":"")+'"')}<p style="font-weight:700;font-size:15px;margin:8px 2px 0">${esc(SHOOT_TIPS[i])}</p><button class="btn ${ms.shot.includes(i)?"good":"main"} shotbtn" data-shot="${i}">${ms.shot.includes(i)?"✓ Знято":"🎬 Сцену знято"}</button></div>`).join("")}</div>
+ <div class="msg">${all?`<span class="ok">Ура! Увесь фільм знято! 🎉</span>`:""}</div>${all?`<div class="row c"><button class="btn main big" id="nx">Далі ▶</button></div>`:""}`}
+else if(s.k==="script"){const L=s.lines();
+ body=bub(esc(s.q))+`<div class="script">${L.map(l=>`<div class="${l[0]}"><small>${esc(l[1])}</small>${esc(l[2])}</div>`).join("")}</div>
+ <div class="row c">${ms.say===3?`<span class="msg"><span class="ok">Браво! Справжні актори! 👏</span></span><button class="btn main big" id="nx">Далі ▶</button>`:`<button class="btn good big" id="sayOk">Ми зіграли! ⭐</button>`}</div>`}
+else if(s.k==="review"){const ok=ms.chk.length>0&&ms.pick>=0;
+ body=bub(esc(s.q))+`<div class="grp"><h3>⭐ Зірочка: що вийшло найкраще?</h3><div class="chips">${LIKES.map((l,i)=>`<button class="chip" data-like="${i}" aria-pressed="${ms.chk.includes(i)}">${l[0]} ${esc(l[1])}</button>`).join("")}</div></div>
+ <div class="grp"><h3>🌱 Бажання: що спробуємо наступного разу?</h3><div class="chips">${WISHES.map((w,i)=>`<button class="chip" data-wish="${i}" aria-pressed="${ms.pick===i}">${w[0]} ${esc(w[1])}</button>`).join("")}</div></div>
+ <div class="row c">${ok?`<button class="btn good big" id="nx">Мій фільм готовий! 🎬</button>`:`<p style="font-weight:800;color:var(--soft)">Обери хоча б одну зірочку й одне бажання.</p>`}</div>`}
+view.innerHTML=`<div class="card">${head}<div class="stage"><div class="buddy">${pal(m.w,140)}<span class="p">${m.p}</span></div><div>${body}</div></div></div>`;
+wire(s);
+if(s.k==="say"&&ms.say===1)countdown();}
+
+let cdT=[];
+function countdown(){cdT.forEach(clearTimeout);cdT=[];const c=$("cnt");if(!c)return;const seq=["3","2","1",`<span class="rec"><i></i>Мотор!</span>`];
+seq.forEach((t,i)=>cdT.push(setTimeout(()=>{const el=$("cnt");if(el&&ST.ms.say===1)el.innerHTML=t},i*900)))}
+
+function wire(s){const ms=ST.ms;
+const h=$("hear");if(h)h.onclick=()=>talk(s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q);
+const nx=$("nx");if(nx)nx.onclick=()=>next();
+if(s.k==="pick"||s.k==="img")view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const solved=s.ok<0?ms.pick>=0:ms.pick===s.ok;if(solved&&s.ok>=0)return;
+ if(s.ok<0||i===s.ok){const first=ms.pick<0;ms.pick=i;if(s.save)ST[s.save]=i;if(first&&!ms.tried)star();burst();praise(s.why);commit()}
+ else{ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
+if(s.k==="sort")view.querySelectorAll(".bin").forEach(b=>b.onclick=()=>{const it=s.items[ms.si];if(!it)return;
+ if(+b.dataset.b===it[2]){ms.sres.push(ms.si);ms.si++;if(!ms.sbad)star();ms.sbad=false;if(ms.si>=s.items.length){burst();praise("Усі картки розкладено!")}commit()}
+ else{ms.sbad=true;commit()}});
+if(s.k==="order")view.querySelectorAll(".ord .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ms.ord.length>=3||ms.ord.includes(i))return;
+ if(i===ms.ord.length){ms.ord.push(i);ms.wrong=[];if(ms.ord.length>=3){if(!ms.tried)star();burst();praise("Історія склалася!")}commit()}
+ else{ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
+if(s.k==="say"){const g=$("sayGo");if(g)g.onclick=()=>{ms.say=1;commit()};const ok=$("sayOk");if(ok)ok.onclick=()=>{ms.say=3;star();burst();praise();commit()};const ag=$("sayAgain");if(ag)ag.onclick=()=>{ms.say=0;commit()}}
+if(s.k==="heroes"){view.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{ms.hs=+b.dataset.slot;commit()});
+ view.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{const h=ST.heroes[ms.hs],was=okHero(h);h[b.dataset.f]=+b.dataset.i;
+  if(!was&&okHero(h)){star();burst();praise(NAMES[h.n]+" готовий до зйомки!");const nx=ST.heroes.findIndex(x=>!okHero(x));if(nx>=0)ms.hs=nx}commit()})}
+if(s.k==="story"){view.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{ms.sc=+b.dataset.scene;commit()});
+ view.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{const c=ST.story[ms.sc],was=okScene(c);c[b.dataset.f]=+b.dataset.i;
+  if(!was&&okScene(c)){star();burst();praise();const nx=ST.story.findIndex(x=>!okScene(x));if(nx>=0)ms.sc=nx}commit()})}
+if(s.k==="shoot")view.querySelectorAll("[data-shot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.shot;if(ms.shot.includes(i)){ms.shot=ms.shot.filter(x=>x!==i)}else{ms.shot.push(i);star();burst();praise(ms.shot.length>=3?"Увесь фільм знято!":"Сцену знято!")}commit()});
+if(s.k==="script"){const ok=$("sayOk");if(ok)ok.onclick=()=>{ms.say=3;star();burst();praise();commit()}}
+if(s.k==="review"){view.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const i=+b.dataset.like,k=ms.chk.indexOf(i);if(k>=0)ms.chk.splice(k,1);else{ms.chk.push(i);if(ms.chk.length===1)star()}commit()});
+ view.querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>{const first=ms.pick<0;ms.pick=+b.dataset.wish;if(first){star();burst();praise("Наступного разу вийде ще краще!")}commit()})}
+if(s.k==="check")view.querySelectorAll(".chk button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const k=ms.chk.indexOf(i);if(k>=0)ms.chk.splice(k,1);else{ms.chk.push(i);star();if(ms.chk.length>=s.items.length){burst();praise()}}commit()});}
+
+/* ---------- зміни: зберегти, показати, надіслати іншому пристрою ---------- */
+function commit(){persist();render();broadcast()}
+$("mapBtn").onclick=()=>{ST.v=-1;commit()};
+
+/* перевірка всього, що приходить з іншого пристрою */
+const int=(v,max,d)=>Number.isInteger(v)&&v>=-1&&v<=max?v:(d??0);
+const ints=(a,max)=>Array.isArray(a)?[...new Set(a.filter(x=>Number.isInteger(x)&&x>=0&&x<=max))].slice(0,20):[];
+function apply(d,quiet){if(!d||typeof d!=="object")return;
+ST.v=int(d.v,M.length-1,-1);ST.done=ints(d.done,M.length-1);ST.stars=Math.max(0,Math.min(9999,+d.stars|0));const hz=Array.isArray(d.heroes)?d.heroes:[],sz=Array.isArray(d.story)?d.story:[];
+ST.heroes=[0,1,2].map(i=>{const x=hz[i]||{};return{k:int(x.k,KINDS.length-1,-1),n:int(x.n,NAMES.length-1,-1),t:int(x.t,TRAITS.length-1,-1)}});
+ST.story=[0,1,2].map(i=>{const x=sz[i]||{};return{p:int(x.p,PLACES.length-1,-1),e:int(x.e,EVENTS[i].length-1,-1)}});
+const m=d.ms&&typeof d.ms==="object"?d.ms:{},ms=freshMS(),nSt=ST.v>=0?M[ST.v].steps.length-1:0;
+ms.st=Math.max(0,int(m.st,nSt));ms.pick=int(m.pick,5,-1);ms.wrong=ints(m.wrong,9);ms.si=Math.max(0,int(m.si,20));ms.sres=ints(m.sres,20);ms.sbad=m.sbad===true;
+ms.ord=Array.isArray(m.ord)?m.ord.filter(x=>[0,1,2].includes(x)).slice(0,3):[];ms.sh=Array.isArray(m.sh)&&m.sh.length===3&&[0,1,2].every(x=>m.sh.includes(x))?m.sh.slice():[0,1,2];
+ms.say=[0,1,3].includes(m.say)?m.say:0;ms.chk=ints(m.chk,9);ms.tried=m.tried===true;ms.fin=m.fin===true;ms.hs=Math.max(0,int(m.hs,2));ms.sc=Math.max(0,int(m.sc,2));ms.shot=ints(m.shot,2);ST.ms=ms;
+if(!quiet){persist();render()}}
+
+/* ---------- Разом онлайн (той самий сервер, що й абетка) ---------- */
+const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
+const ME=newId(),T="abetka-pryhoda/"+KEY+"/blog2/";
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let LIVE=true,mq=null,online=false,seq=0,peers=new Set();
+try{LIVE=localStorage.getItem("abetka-live")!=="0";seq=+localStorage.getItem("blog2-seq")||0}catch(e){}
+const pub=(t,obj)=>{if(mq&&online)try{mq.publish(T+t,obj==null?"":JSON.stringify(Object.assign({from:ME},obj)),{qos:0,retain:true})}catch(e){}};
+function broadcast(bump){if(!LIVE)return;if(bump!==false){seq++;try{localStorage.setItem("blog2-seq",String(seq))}catch(e){}}pub("state",{s:seq,st:ST})}
+function renderLive(){const b=$("liveBtn");b.setAttribute("aria-pressed",LIVE);b.textContent=LIVE?"Разом онлайн ✓":"Разом онлайн";const n=$("liveNote");
+if(!LIVE){n.textContent="";return}if(!online){n.textContent=window.mqtt?"Підключаюсь до зв’язку…":"Немає зв’язку з сервером — уроки працюють, але без «Разом».";return}
+const k=peers.size+1;n.innerHTML=k>1?`<b>● Разом: ${k} пристрої на зв’язку.</b> Що натискає Аріна, ви бачите в себе, і навпаки.`:"Разом увімкнено. Коли Аріна відкриє цю сторінку на планшеті, ви побачите її натискання."}
+$("liveBtn").onclick=()=>{LIVE=!LIVE;try{localStorage.setItem("abetka-live",LIVE?"1":"0")}catch(e){}pub("here/"+ME,{live:LIVE});if(LIVE)broadcast(false);renderLive()};
+function onMsg(topic,buf,pk){if(topic===NAVT)return onNav(buf,pk);const t=topic.slice(T.length);let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
+if(t.startsWith("here/")){const id=t.slice(5);if(id===ME)return;const b=peers.size;if(d.live===true)peers.add(id);else peers.delete(id);if(LIVE&&peers.size>b)broadcast(false);renderLive();return}
+if(t==="state"&&LIVE&&d.from!==ME&&typeof d.s==="number"){if(d.s<seq||(d.s===seq&&String(d.from)<ME))return;seq=d.s;const was=ST.ms.say;apply(d.st);if(ST.ms.say===1&&was!==1)countdown();
+const c=view.querySelector(".card");if(c){c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash")}}}
+
+/* ---------- перехід між заняттями разом ---------- */
+const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="blog2",NAVP={hub:"../../",abetka:"../../abetka/",blog:"../",blog1:"../b1/",blog2:"../b2/"};
+function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
+function onNav(buf,pk){if(!LIVE||(pk&&pk.retain))return;let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}if(!d||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to]}
+function connect(i){if(!window.mqtt){renderLive();return}
+try{mq=mqtt.connect(BROKERS[i%BROKERS.length],{clientId:"blog2-"+ME,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,will:{topic:T+"here/"+ME,payload:"",qos:0,retain:true}})}catch(e){return setTimeout(()=>connect(i+1),2000)}
+let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe([T+"#",NAVT]);pub("here/"+ME,{live:LIVE});renderLive()});
+mq.on("message",onMsg);mq.on("close",()=>{online=false;renderLive()});mq.on("error",()=>{});
+setTimeout(()=>{if(!ever){try{mq.end(true)}catch(e){}connect(i+1)}},9000)}
+addEventListener("pagehide",()=>{if(mq&&online)try{mq.publish(T+"here/"+ME,"",{retain:true})}catch(e){}});
+
+/* ---------- старт ---------- */
+$("splashCrew").innerHTML=[[MUR,"🧸"],[GUD,"🗒️"],[ZEF,"🔍"],[LIZ,"🎙️"]].map(([w,p])=>`<span>${pal(w,110)}<em>${p}</em></span>`).join("");
+$("goBtn").onclick=()=>{$("splash").hidden=true;unlockAudio();if(ST.v<0)talk("Привіт, Аріно! Обирай місію на мапі.")};
+render();renderSnd();renderLive();connect(0);
+}
+</script>
+</body>
+</html>

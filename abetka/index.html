@@ -539,7 +539,7 @@ if(s<seq||(s===seq&&from<ME))return;seq=s;apply(d.st);
 const el=document.querySelector(".view.on .card");if(el){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}}}
 
 /* ---------- перехід між заняттями разом ---------- */
-const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="abetka",NAVP={hub:"../",abetka:"../abetka/",blog:"../blog/"};
+const NAVT="abetka-pryhoda/"+KEY+"/nav",PAGE="abetka",NAVP={hub:"../",abetka:"../abetka/",blog:"../blog/",blog1:"../blog/b1/",blog2:"../blog/b2/"};
 function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
 function onNav(buf,pk){if(!LIVE||(pk&&pk.retain))return;let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}if(!d||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to]}
