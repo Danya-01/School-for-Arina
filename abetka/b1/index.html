@@ -250,6 +250,7 @@ body.mute .snd{display:none}
 </main>
 <div class="burst" id="burst"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../report.js"></script>
 
 <script>
 {
@@ -364,7 +365,9 @@ $("upTo").onchange=e=>{S.upTo=+e.target.value;save();F.q=Y.w=G.q=null;renderUp()
 /* ---------- tabs ---------- */
 const tabs=[...document.querySelectorAll("nav button")];
 function show(v){tabs.forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(!applying){if(v==="find"&&!F.q&&!F.done)newFind(true);if(v==="syl"&&!Y.w&&!Y.done)newSyl(true);if(v==="gap"&&!G.q&&!G.done)newGap(true)}if(v==="dash")renderDash();if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}
-tabs.forEach(b=>b.onclick=()=>{show(b.dataset.v);broadcast()});
+const GAME={abc:"Картки букв",find:"Прочитай і знайди",syl:"Читаємо склади",gap:"Яка буква загубилась"};
+const LG=(m,k,w,x)=>{try{window.LL&&LL.ev("abetka1",m,k,w,x)}catch(e){}};
+tabs.forEach(b=>b.onclick=()=>{show(b.dataset.v);broadcast();if(GAME[b.dataset.v])LG(GAME[b.dataset.v],"start")});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(tabs.some(b=>b.dataset.v===h))show(h)});
 
 /* ---------- Абетка ---------- */
@@ -384,7 +387,7 @@ $("bigCard").innerHTML=`<div class="bigL ${k}">${ch==="’"?"’":multi?ch[0]+ch
 <div class="row"><button class="btn" id="bPrev" aria-label="Попередня буква">◀</button><button class="btn main snd" id="bSay">Послухати</button><button class="btn good" id="bKnow">Упізнала ★</button><button class="btn" id="bNext" aria-label="Наступна буква">▶</button></div>`;
 $("bPrev").onclick=()=>go(cur-1);$("bNext").onclick=()=>go(cur+1);
 $("bSay").onclick=()=>sayCard(ch,sy,w);
-$("bKnow").onclick=()=>{award(ch,1);burst();go(cur+1)}}
+$("bKnow").onclick=()=>{LG("Картки букв","ok",ch);award(ch,1);burst();go(cur+1)}}
 function go(i){cur=(i+L.length)%L.length;renderBig();renderBoard();broadcast()}
 $("board").onclick=e=>{const t=e.target.closest(".tile");if(t){go(+t.dataset.i);if(innerWidth<760)$("bigCard").scrollIntoView({behavior:"smooth",block:"start"})}};
 
@@ -425,11 +428,11 @@ el.innerHTML=`${ghead("Прочитай слово і знайди картин�
 <div class="row" style="visibility:${F.hint||F.solved?"hidden":"visible"}"><button class="btn" id="fHint">Підказка: по складах</button></div>
 <div class="opts pics${F.opts.length===3?" three":""}">${F.opts.map(o=>{const w=word(o);return`<button class="opt${F.solved&&o===q.w?" right":F.wrong.includes(o)?" wrong":""}" data-o="${esc(o)}" aria-label="картинка">${w?w.em:"?"}</button>`}).join("")}</div>
 <div class="msg" id="fMsg">${F.solved?`<span style="color:var(--ok)">Так! Це ${esc(q.w)} 🎉</span>`:F.wrong.length?"Ой, це щось інше. Прочитай ще раз по буквах 🙂":""}</div>`;
-$("fHint").onclick=()=>{F.hint=true;drawFind();broadcast()};
+$("fHint").onclick=()=>{LG("Прочитай і знайди","hint",q.w);F.hint=true;drawFind();broadcast()};
 el.querySelector(".opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||F.solved)return;const o=b.dataset.o;
-if(o===q.w){F.solved=true;if(!F.tried){F.ok++;award(q.w[0].toUpperCase(),1)}say(q.w);F.n++;drawFind();broadcast();
+if(o===q.w){LG("Прочитай і знайди","ok",q.w,F.tried?"після помилки":"");F.solved=true;if(!F.tried){F.ok++;award(q.w[0].toUpperCase(),1)}say(q.w);F.n++;drawFind();broadcast();
 later(F,F.id,()=>{if(F.n>=ROUNDS)finish(F,"Прочитай і знайди",drawFind);else newFind()},1500)}
-else{F.tried=true;if(!F.wrong.includes(o))F.wrong.push(o);drawFind();broadcast()}}}
+else{LG("Прочитай і знайди","err",q.w,"обрала «"+o+"»");F.tried=true;if(!F.wrong.includes(o))F.wrong.push(o);drawFind();broadcast()}}}
 
 /* ---------- Читаємо склади ---------- */
 const Y={id:"",w:null,n:0,ok:0,read:[],ans:false,done:false};
@@ -447,7 +450,7 @@ el.innerHTML=`${ghead("Торкнись кожного складу й проч�
 if(all&&anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{const p=$("yPic");if(p)p.classList.remove("hide")}));
 $("ySyl").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;saySyl(parts[i]);
 const was=Y.read.length>=parts.length;if(!Y.read.includes(i))Y.read.push(i);drawSyl(!was&&Y.read.length>=parts.length);broadcast()};
-const next=self=>{if(Y.ans)return;Y.ans=true;if(self){Y.ok++;award(q.w[0].toUpperCase(),1);burst();speak([q.w,PRAISE[Math.floor(Math.random()*PRAISE.length)]],.85,.6)}else say(q.w);Y.n++;drawSyl();broadcast();
+const next=self=>{if(Y.ans)return;Y.ans=true;LG("Читаємо склади",self?"ok":"help",q.w);if(self){Y.ok++;award(q.w[0].toUpperCase(),1);burst();speak([q.w,PRAISE[Math.floor(Math.random()*PRAISE.length)]],.85,.6)}else say(q.w);Y.n++;drawSyl();broadcast();
 later(Y,Y.id,()=>{if(Y.n>=ROUNDS)finish(Y,"Читаємо склади",drawSyl);else newSyl()},self?1100:600)};
 $("ySelf").onclick=()=>next(true);$("yHelp").onclick=()=>next(false)}
 
@@ -467,9 +470,9 @@ el.innerHTML=`${ghead("Яка буква загубилась у слові?",sq
 <div class="wbox">${chars.map((c,i)=>i===G.idx&&!G.solved?`<span class="hole">?</span>`:`<span class="${cls(c)}">${c}</span>`).join("")}</div>
 <div class="opts three">${optBtns(G.opts,ans,G.wrong,G.solved)}</div><div class="msg" id="gMsg">${G.solved?`<span style="color:var(--ok)">Правильно! ${esc(q.w)}</span>`:G.wrong.length?"Прочитай слово ще раз по складах 🙂":""}</div>`;
 el.querySelector(".opts").onclick=e=>{const b=e.target.closest(".opt");if(!b||G.solved)return;const o=b.dataset.o;
-if(o===ans){G.solved=true;if(!G.tried){G.ok++;award(ans,1)}say(q.w);G.n++;drawGap();broadcast();
+if(o===ans){LG("Яка буква загубилась","ok",q.w,G.tried?"після помилки":"");G.solved=true;if(!G.tried){G.ok++;award(ans,1)}say(q.w);G.n++;drawGap();broadcast();
 later(G,G.id,()=>{if(G.n>=ROUNDS)finish(G,"Яка буква загубилась",drawGap);else newGap()},1300)}
-else{G.tried=true;if(!G.wrong.includes(o))G.wrong.push(o);drawGap();broadcast()}}}
+else{LG("Яка буква загубилась","err",q.w,"обрала «"+o+"» замість «"+ans+"»");G.tried=true;if(!G.wrong.includes(o))G.wrong.push(o);drawGap();broadcast()}}}
 
 /* ---------- Разом онлайн: тато й Аріна бачать і натискають одне й те саме ---------- */
 let LIVE=true,room=null,seq=0,applying=false,livePeers=new Set();

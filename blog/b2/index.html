@@ -193,6 +193,7 @@ details.dad[open] summary::before{content:"▾ "}
 <main><div id="view"></div></main>
 <div class="burst" id="burst"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="../../report.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -341,12 +342,14 @@ ${ST.story.some(okScene)?`<div class="card" style="margin-top:18px"><h2>Мій �
 </ul></details>`;
 view.querySelectorAll(".mis").forEach(b=>b.onclick=()=>openMission(+b.dataset.m));}
 
-function openMission(i){ST.v=i;ST.ms=freshMS();enterStep(true);commit();scrollTo({top:0,behavior:"smooth"})}
+const LG=(k,w,x)=>{try{window.LL&&ST.v>=0&&LL.ev("blog2","Місія "+(ST.v+1)+" «"+M[ST.v].t+"»",k,w,x)}catch(e){}};
+const qtxt=s=>String(typeof s.q==="function"?s.q():s.q||"").replace(/<[^>]+>/g,"");
+function openMission(i){ST.v=i;ST.ms=freshMS();enterStep(true);commit();LG("start");scrollTo({top:0,behavior:"smooth"})}
 /* підготовка кроку на «своєму» пристрої (перемішування) і читання вголос */
 function enterStep(speakIt){const s=M[ST.v].steps[ST.ms.st];if(!s)return;
 if(s.k==="order")ST.ms.sh=shuffle([0,1,2]);
 if(speakIt&&!ST.ms.fin){const t=s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q||"";setTimeout(()=>talk(t),250)}}
-function next(){const m=M[ST.v],ms=ST.ms;if(ms.st+1>=m.steps.length){ms.fin=true;if(!ST.done.includes(ST.v))ST.done.push(ST.v);commit();burst();praise("Місію виконано!");return}
+function next(){const m=M[ST.v],ms=ST.ms;if(ms.st+1>=m.steps.length){ms.fin=true;LG("done");if(!ST.done.includes(ST.v))ST.done.push(ST.v);commit();burst();praise("Місію виконано!");return}
 const st=ms.st+1;ST.ms=freshMS();ST.ms.st=st;enterStep(true);commit()}
 function star(){ST.stars++}
 
@@ -411,25 +414,25 @@ function wire(s){const ms=ST.ms;
 const h=$("hear");if(h)h.onclick=()=>talk(s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q);
 const nx=$("nx");if(nx)nx.onclick=()=>next();
 if(s.k==="pick"||s.k==="img")view.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const solved=s.ok<0?ms.pick>=0:ms.pick===s.ok;if(solved&&s.ok>=0)return;
- if(s.ok<0||i===s.ok){const first=ms.pick<0;ms.pick=i;if(s.save)ST[s.save]=i;if(first&&!ms.tried)star();burst();praise(s.why);commit()}
- else{ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
+ if(s.ok<0||i===s.ok){if(ms.pick<0)LG("ok",qtxt(s)+(s.ok<0?" — обрала: "+(s.k==="img"?"кадр "+(i+1):s.o[i][1]):""),ms.tried?"після помилки":"");const first=ms.pick<0;ms.pick=i;if(s.save)ST[s.save]=i;if(first&&!ms.tried)star();burst();praise(s.why);commit()}
+ else{LG("err",qtxt(s),s.k==="img"?"кадр "+(i+1):s.o[i][1]);ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
 if(s.k==="sort")view.querySelectorAll(".bin").forEach(b=>b.onclick=()=>{const it=s.items[ms.si];if(!it)return;
- if(+b.dataset.b===it[2]){ms.sres.push(ms.si);ms.si++;if(!ms.sbad)star();ms.sbad=false;if(ms.si>=s.items.length){burst();praise("Усі картки розкладено!")}commit()}
- else{ms.sbad=true;commit()}});
+ if(+b.dataset.b===it[2]){LG("ok",it[1],ms.sbad?"після помилки":"");ms.sres.push(ms.si);ms.si++;if(!ms.sbad)star();ms.sbad=false;if(ms.si>=s.items.length){burst();praise("Усі картки розкладено!")}commit()}
+ else{LG("err",it[1],it[2]?"назвала секретиком":"хотіла показати");ms.sbad=true;commit()}});
 if(s.k==="order")view.querySelectorAll(".ord .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(ms.ord.length>=3||ms.ord.includes(i))return;
- if(i===ms.ord.length){ms.ord.push(i);ms.wrong=[];if(ms.ord.length>=3){if(!ms.tried)star();burst();praise("Історія склалася!")}commit()}
- else{ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
-if(s.k==="say"){const g=$("sayGo");if(g)g.onclick=()=>{ms.say=1;commit()};const ok=$("sayOk");if(ok)ok.onclick=()=>{ms.say=3;star();burst();praise();commit()};const ag=$("sayAgain");if(ag)ag.onclick=()=>{ms.say=0;commit()}}
+ if(i===ms.ord.length){ms.ord.push(i);ms.wrong=[];if(ms.ord.length>=3){LG("ok",qtxt(s),ms.tried?"після помилки":"");if(!ms.tried)star();burst();praise("Історія склалася!")}commit()}
+ else{LG("err",qtxt(s),"поставила на місце "+(ms.ord.length+1)+": «"+s.items[i]+"»");ms.tried=true;if(!ms.wrong.includes(i))ms.wrong.push(i);commit()}});
+if(s.k==="say"){const g=$("sayGo");if(g)g.onclick=()=>{ms.say=1;commit()};const ok=$("sayOk");if(ok)ok.onclick=()=>{LG("ok","сказала: "+s.line());ms.say=3;star();burst();praise();commit()};const ag=$("sayAgain");if(ag)ag.onclick=()=>{ms.say=0;commit()}}
 if(s.k==="heroes"){view.querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>{ms.hs=+b.dataset.slot;commit()});
  view.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{const h=ST.heroes[ms.hs],was=okHero(h);h[b.dataset.f]=+b.dataset.i;
-  if(!was&&okHero(h)){star();burst();praise(NAMES[h.n]+" готовий до зйомки!");const nx=ST.heroes.findIndex(x=>!okHero(x));if(nx>=0)ms.hs=nx}commit()})}
+  if(!was&&okHero(h)){LG("ok","герой: "+KINDS[h.k][2]+" "+NAMES[h.n]+", "+TRAITS[h.t][1]);star();burst();praise(NAMES[h.n]+" готовий до зйомки!");const nx=ST.heroes.findIndex(x=>!okHero(x));if(nx>=0)ms.hs=nx}commit()})}
 if(s.k==="story"){view.querySelectorAll("[data-scene]").forEach(b=>b.onclick=()=>{ms.sc=+b.dataset.scene;commit()});
  view.querySelectorAll(".chip[data-f]").forEach(b=>b.onclick=()=>{const c=ST.story[ms.sc],was=okScene(c);c[b.dataset.f]=+b.dataset.i;
-  if(!was&&okScene(c)){star();burst();praise();const nx=ST.story.findIndex(x=>!okScene(x));if(nx>=0)ms.sc=nx}commit()})}
-if(s.k==="shoot")view.querySelectorAll("[data-shot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.shot;if(ms.shot.includes(i)){ms.shot=ms.shot.filter(x=>x!==i)}else{ms.shot.push(i);star();burst();praise(ms.shot.length>=3?"Увесь фільм знято!":"Сцену знято!")}commit()});
-if(s.k==="script"){const ok=$("sayOk");if(ok)ok.onclick=()=>{ms.say=3;star();burst();praise();commit()}}
-if(s.k==="review"){view.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const i=+b.dataset.like,k=ms.chk.indexOf(i);if(k>=0)ms.chk.splice(k,1);else{ms.chk.push(i);if(ms.chk.length===1)star()}commit()});
- view.querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>{const first=ms.pick<0;ms.pick=+b.dataset.wish;if(first){star();burst();praise("Наступного разу вийде ще краще!")}commit()})}
+  if(!was&&okScene(c)){LG("ok","сцена "+(ms.sc+1)+": "+PLACES[c.p][1]+", "+EVENTS[ms.sc][c.e]);star();burst();praise();const nx=ST.story.findIndex(x=>!okScene(x));if(nx>=0)ms.sc=nx}commit()})}
+if(s.k==="shoot")view.querySelectorAll("[data-shot]").forEach(b=>b.onclick=()=>{const i=+b.dataset.shot;if(ms.shot.includes(i)){ms.shot=ms.shot.filter(x=>x!==i)}else{LG("ok","знято сцену "+(i+1));ms.shot.push(i);star();burst();praise(ms.shot.length>=3?"Увесь фільм знято!":"Сцену знято!")}commit()});
+if(s.k==="script"){const ok=$("sayOk");if(ok)ok.onclick=()=>{LG("ok","зіграли сценку з татом");ms.say=3;star();burst();praise();commit()}}
+if(s.k==="review"){view.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const i=+b.dataset.like,k=ms.chk.indexOf(i);if(k>=0)ms.chk.splice(k,1);else{ms.chk.push(i);LG("note","зірочка",LIKES[i][1]);if(ms.chk.length===1)star()}commit()});
+ view.querySelectorAll("[data-wish]").forEach(b=>b.onclick=()=>{const first=ms.pick<0;ms.pick=+b.dataset.wish;LG("note","бажання",WISHES[ms.pick][1]);if(first){star();burst();praise("Наступного разу вийде ще краще!")}commit()})}
 if(s.k==="check")view.querySelectorAll(".chk button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const k=ms.chk.indexOf(i);if(k>=0)ms.chk.splice(k,1);else{ms.chk.push(i);star();if(ms.chk.length>=s.items.length){burst();praise()}}commit()});}
 
 /* ---------- зміни: зберегти, показати, надіслати іншому пристрою ---------- */
