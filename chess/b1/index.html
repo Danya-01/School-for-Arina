@@ -184,6 +184,7 @@ details.dad[open] summary::before{content:"▾ "}
 <div class="burst" id="burst"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../../report.js"></script>
+<script src="../../voice4.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -316,21 +317,20 @@ function findVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^uk/i.t
 try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}
 setTimeout(findVoice,0);setTimeout(findVoice,1500);
 function renderSnd(){$("sndBtn").setAttribute("aria-pressed",!mute);$("sndBtn").textContent=mute?"🔇 Голос":"🔊 Голос";
-$("sndNote").textContent=!mute&&!voice?"🔈 Похвала звучить завжди. Щоб і завдання читались уголос, додайте на пристрій український голос: Параметри → Доступність → Озвучений вміст → Голоси → Українська (Lesya).":""}
+$("sndNote").textContent=!mute&&!voice&&V4.done&&!V4.ok?"🔈 Записаний голос не завантажився. Щоб завдання читались уголос, додайте на пристрій український голос: Параметри → Доступність → Озвучений вміст → Голоси → Українська (Lesya).":""}
 $("sndBtn").onclick=()=>{mute=!mute;try{localStorage.setItem("abetka-mute",mute?"1":"0")}catch(e){}stopTalk();renderSnd()};
 const plain=h=>String(h).replace(/<[^>]+>/g,"");
-function stopTalk(){try{speechSynthesis.cancel()}catch(e){}playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]}
-function talk(text){if(mute||!voice)return;stopTalk();try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice.lang;u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function stopTalk(){V4.stop();try{speechSynthesis.cancel()}catch(e){}playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]}
+function devTalk(text){if(!voice)return;try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice.lang;u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function talk(text,o){if(mute)return;stopTalk();o=Object.assign({},o,{fb:()=>devTalk(text)});if(!V4.play(plain(text),o))devTalk(text)}
 let AC=null,BUF=null,VX=null,playing=[];
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!AC)return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
 addEventListener("pointerdown",unlockAudio,{capture:true});
-(async()=>{try{if(!AC)return;const [j,w]=await Promise.all([fetch("../../audio/voice.json").then(r=>r.json()),fetch("../../audio/voice.wav").then(r=>r.arrayBuffer())]);BUF=await new Promise((ok,no)=>{const p=AC.decodeAudioData(w,ok,no);if(p&&p.then)p.then(ok,no)});VX=j}catch(e){}})();
-const PRAISE=["молодець, аріно","чудово, аріно","розумниця","супер"];
-function praise(after){if(mute)return;const k=PRAISE[Math.floor(Math.random()*PRAISE.length)];
-if(BUF&&VX&&VX[k]){stopTalk();try{AC.resume();const [o,d]=VX[k];const s=AC.createBufferSource();s.buffer=BUF;s.connect(AC.destination);s.start(AC.currentTime+.05,o,d);playing.push(s);if(after)setTimeout(()=>talk(after),(d+.3)*1000)}catch(e){}return}
-talk(k+(after?". "+after:""))}
+V4.init(AC,"../../audio/v4/chess1");addEventListener("v4ready",()=>renderSnd());
+const PRAISE=["Молодець, Аріно!","Чудово, Аріно!","Розумниця!","Супер!"];
+function praise(after){if(mute)return;const k=PRAISE[Math.floor(Math.random()*PRAISE.length)];talk(k+(after?" "+after:""))}
 function burst(){const b=$("burst");const cols=["#ff9ec4","#8f6bff","#ffcf3f","#43c59e","#3f6fe0"];b.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join("");setTimeout(()=>b.innerHTML="",2200)}
 
 /* ---------- відмальовка ---------- */

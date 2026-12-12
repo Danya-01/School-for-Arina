@@ -1,0 +1,12 @@
+const {chromium}=require('playwright');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext();await ctx.route(/unpkg\.com|fonts/,r=>r.fulfill({body:''}));
+await ctx.route(/\/(abetka|blog|chess)\/b\d\/$/,async r=>{const res=await r.fetch();let h=await res.text();const i=h.lastIndexOf('}\n</script>');
+ h=h.slice(0,i)+';window.__ev=s=>eval(s);'+h.slice(i);r.fulfill({response:res,body:h})});
+const pg=await ctx.newPage();await pg.goto('http://localhost:8767/abetka/b2/');await pg.waitForTimeout(300);
+const r=await pg.evaluate(()=>{const W=__ev("W"),L=__ev("L");const out=new Set();
+ W.forEach(w=>{out.add(w.w);w.sy.split("-").forEach(s=>out.add(s))});
+ const V="АОУИІЕЯЮЄЇ";const cons=L.map(x=>x[0]).filter(c=>c.length===1&&!V.includes(c)&&!"ЬЙ’".includes(c));
+ for(const c of cons)for(const v of V)out.add((c+v).toLowerCase());
+ __ev("SENT").forEach(s=>out.add(s[0]));Object.keys(__ev("ICON")).forEach(k=>out.add("Знайди "+k+"."));__ev("STORY").forEach(s=>out.add(s[0]));return {keys:[...out],W0:W[0],n:W.length}});
+console.log(r.n,JSON.stringify(r.W0),r.keys.length,r.keys.slice(0,30).join(" "));
+fs.writeFileSync('v4_ab2keys.json',JSON.stringify(r.keys));await b.close()})();

@@ -194,6 +194,7 @@ details.dad[open] summary::before{content:"▾ "}
 <div class="burst" id="burst"></div>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="../../report.js"></script>
+<script src="../../voice4.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -258,7 +259,7 @@ const M=[
 {t:"Мої герої",d:"Обираємо акторів для фільму",w:MUR,p:"🧸",dad:"Аріна обирає героїв на планшеті, а ви бачите її вибір у себе. Потім попросіть принести цих іграшок і показати вам у камеру дзвінка.",steps:[
  {k:"card",txt:"Мур-мяу! Кожен фільм починається з <b>героїв</b>. Обери 2 або 3 своїх іграшки, дай кожній ім’я і характер."},
  {k:"heroes",q:"Створи своїх героїв:"},
- {k:"card",txt:()=>`Чудова команда! Тепер знайди вдома: <b>${esc(names())}</b>. Постав їх поруч і покажи татові в камеру!`},
+ {k:"card",say:"Чудова команда! Тепер знайди вдома своїх героїв. Постав їх поруч і покажи татові в камеру!",txt:()=>`Чудова команда! Тепер знайди вдома: <b>${esc(names())}</b>. Постав їх поруч і покажи татові в камеру!`},
  {k:"say",q:"Познайом тата зі своїми героями:",line:()=>readyHeroes().map(h=>`Це ${NAMES[h.n]} — ${TRAITS[h.t][1]}.`).join(" ")||"Це мої герої!"}]},
 {t:"Розкадровка",d:"Малюємо план фільму",w:GUD,p:"🗒️",dad:"Допомагайте питаннями: «А що буде далі?», «Де це станеться?». Вибирає Аріна.",steps:[
  {k:"card",txt:"Привіт! Я Ґудзик. Перед зйомкою режисери складають <b>розкадровку</b>: це як комікс, де видно, що буде в кожній сцені."},
@@ -303,21 +304,20 @@ function findVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^uk/i.t
 try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}
 setTimeout(findVoice,0);setTimeout(findVoice,1500);
 function renderSnd(){$("sndBtn").setAttribute("aria-pressed",!mute);$("sndBtn").textContent=mute?"🔇 Голос":"🔊 Голос";
-$("sndNote").textContent=!mute&&!voice?"🔈 Похвала звучить завжди. Щоб і завдання читались уголос, додайте на пристрій український голос: Параметри → Доступність → Озвучений вміст → Голоси → Українська (Lesya).":""}
+$("sndNote").textContent=!mute&&!voice&&V4.done&&!V4.ok?"🔈 Записаний голос не завантажився. Щоб завдання читались уголос, додайте на пристрій український голос: Параметри → Доступність → Озвучений вміст → Голоси → Українська (Lesya).":""}
 $("sndBtn").onclick=()=>{mute=!mute;try{localStorage.setItem("abetka-mute",mute?"1":"0")}catch(e){}stopTalk();renderSnd()};
 const plain=h=>String(h).replace(/<[^>]+>/g,"");
-function stopTalk(){try{speechSynthesis.cancel()}catch(e){}playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]}
-function talk(text){if(mute||!voice)return;stopTalk();try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice.lang;u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function stopTalk(){V4.stop();try{speechSynthesis.cancel()}catch(e){}playing.forEach(x=>{try{x.stop()}catch(e){}});playing=[]}
+function devTalk(text){if(!voice)return;try{const u=new SpeechSynthesisUtterance(plain(text));u.lang=voice.lang;u.voice=voice;u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function talk(text,o){if(mute)return;stopTalk();o=Object.assign({},o,{fb:()=>devTalk(text)});if(!V4.play(plain(text),o))devTalk(text)}
 let AC=null,BUF=null,VX=null,playing=[];
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
 function unlockAudio(){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!AC)return;try{AC.resume();const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){}}
 addEventListener("pointerdown",unlockAudio,{capture:true});
-(async()=>{try{if(!AC)return;const [j,w]=await Promise.all([fetch("../../audio/voice.json").then(r=>r.json()),fetch("../../audio/voice.wav").then(r=>r.arrayBuffer())]);BUF=await new Promise((ok,no)=>{const p=AC.decodeAudioData(w,ok,no);if(p&&p.then)p.then(ok,no)});VX=j}catch(e){}})();
-const PRAISE=["молодець, аріно","чудово, аріно","розумниця","супер"];
-function praise(after){if(mute)return;const k=PRAISE[Math.floor(Math.random()*PRAISE.length)];
-if(BUF&&VX&&VX[k]){stopTalk();try{AC.resume();const [o,d]=VX[k];const s=AC.createBufferSource();s.buffer=BUF;s.connect(AC.destination);s.start(AC.currentTime+.05,o,d);playing.push(s);if(after)setTimeout(()=>talk(after),(d+.3)*1000)}catch(e){}return}
-talk(k+(after?". "+after:""))}
+V4.init(AC,"../../audio/v4/blog2");addEventListener("v4ready",()=>renderSnd());
+const PRAISE=["Молодець, Аріно!","Чудово, Аріно!","Розумниця!","Супер!"];
+function praise(after){if(mute)return;const k=PRAISE[Math.floor(Math.random()*PRAISE.length)];talk(k+(after?" "+after:""))}
 function burst(){const b=$("burst");const cols=["#ff9ec4","#8f6bff","#ffcf3f","#43c59e","#3f6fe0"];b.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join("");setTimeout(()=>b.innerHTML="",2200)}
 
 /* ---------- відмальовка ---------- */
@@ -348,7 +348,7 @@ function openMission(i){ST.v=i;ST.ms=freshMS();enterStep(true);commit();LG("star
 /* підготовка кроку на «своєму» пристрої (перемішування) і читання вголос */
 function enterStep(speakIt){const s=M[ST.v].steps[ST.ms.st];if(!s)return;
 if(s.k==="order")ST.ms.sh=shuffle([0,1,2]);
-if(speakIt&&!ST.ms.fin){const t=s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q||"";setTimeout(()=>talk(t),250)}}
+if(speakIt&&!ST.ms.fin){const t=s.say||(s.k==="card"||s.k==="board"?(typeof s.txt==="function"?s.txt():s.txt):s.k==="say"?s.q+" "+s.line():s.q||"");setTimeout(()=>talk(t),250)}}
 function next(){const m=M[ST.v],ms=ST.ms;if(ms.st+1>=m.steps.length){ms.fin=true;LG("done");if(!ST.done.includes(ST.v))ST.done.push(ST.v);commit();burst();praise("Місію виконано!");return}
 const st=ms.st+1;ST.ms=freshMS();ST.ms.st=st;enterStep(true);commit()}
 function star(){ST.stars++}
