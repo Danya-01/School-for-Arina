@@ -4,7 +4,7 @@
 (function(){
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const TOPIC="abetka-pryhoda/"+KEY+"/lessonlog",ME=Math.random().toString(36).slice(2,10),SK="lesson-log";
-const PAGES={abetka1:"Абетка · Блок 1",abetka2:"Абетка · Блок 2",blog1:"Школа блогера · Блок 1",blog2:"Школа блогера · Блок 2",chess1:"Шахи · Блок 1",chess2:"Шахи · Блок 2",chess3:"Шахи · Блок 3"};
+const PAGES={abetka1:"Абетка · Блок 1",abetka2:"Абетка · Блок 2",blog1:"Школа блогера · Блок 1",blog2:"Школа блогера · Блок 2",chess1:"Шахи · Блок 1",chess2:"Шахи · Блок 2",chess3:"Шахи · Блок 3",chess4:"Шахи · Блок 4",chess5:"Шахи · Блок 5",chess6:"Шахи · Блок 6"};
 const KINDS=["start","done","ok","err","again","hint","help","note"];
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(SK)||"[]");if(!Array.isArray(LOG))LOG=[]}catch(e){LOG=[]}
 const str=v=>typeof v==="string"?v.replace(/[<>&"'`]/g,"").slice(0,80):"";

@@ -51,6 +51,13 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
 .c1 .art{background:linear-gradient(135deg,#ffe3ec,#fff0d6)}
 .c2 .art{background:linear-gradient(135deg,#e6ddff,#dff4ff)}
 .c3 .art{background:linear-gradient(135deg,#dff7ec,#e6f3ff)}
+.c4 .art{background:linear-gradient(135deg,#fff3c4,#ffe0f0)}.c5 .art{background:linear-gradient(135deg,#e6f3ff,#efe6ff)}.c6 .art{background:linear-gradient(135deg,#ffe9c7,#dff7ec)}
+.skills{margin-top:26px;background:#fff;border-radius:22px;padding:18px 20px;box-shadow:0 10px 26px -18px rgba(60,20,90,.45)}
+.skills h2{margin:0 0 6px}.skills .skn{margin:0 0 10px;font-weight:700;color:var(--soft)}
+.skills ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.skills li{display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:17px}
+.skills li i{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-style:normal;background:#f0e4f7;color:#9a8aa8}
+.skills li.on i{background:#bdeccf;color:#1f7a4d}.skills li small{display:block;font-weight:700;color:var(--soft);font-size:13px}
 .c4 .art{background:linear-gradient(135deg,#fff3c9,#ffe3f1)}
 .v{color:#e5486b}.c{color:#3f6fe0}
 @media (prefers-reduced-motion:reduce){.crew span{animation:none}}
@@ -86,9 +93,32 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
       <span class="d">Шах, три способи врятуватися, мат в один хід, задачі з бази Lichess.</span>
       <span class="prog" id="pB3">Почати ▶</span>
     </a>
+    <a class="subj c4" href="b4/" data-go="chess4" data-lock="chess3">
+      <div class="art" aria-hidden="true"><span id="a4"></span><span style="font-size:46px">👑</span></div>
+      <span class="t">Блок 4 · «Особливі ходи»</span>
+      <span class="d">Пішак стає ферзем, рокіровка, взяття на проході, пат — нічия.</span>
+      <span class="prog" id="pB4">Почати ▶</span>
+    </a>
+    <a class="subj c5" href="b5/" data-go="chess5" data-lock="chess4">
+      <div class="art" aria-hidden="true"><span id="a5"></span><span style="font-size:46px">🍴</span></div>
+      <span class="t">Блок 5 · «Як почати партію»</span>
+      <span class="d">Три золоті правила початку, захист від «дитячого мату», вилка.</span>
+      <span class="prog" id="pB5">Почати ▶</span>
+    </a>
+    <a class="subj c6" href="b6/" data-go="chess6" data-lock="chess5">
+      <div class="art" aria-hidden="true"><span id="a6"></span><span style="font-size:46px">🏆</span></div>
+      <span class="t">Блок 6 · «Перша справжня партія»</span>
+      <span class="d">Мат турами й ферзем, мат у два ходи, ціла партія з ботом і з татом, диплом.</span>
+      <span class="prog" id="pB6">Почати ▶</span>
+    </a>
   </div>
   <div class="lockNote" id="lockNote" hidden>🔒 Наступний блок відкриється, коли Аріна пройде всі 6 місій попереднього. <button id="dadUnlock">Відкрити зараз (для тата)</button></div>
-  <p style="margin-top:22px;font-size:14px;color:var(--soft);font-weight:700">Методика — за мотивами відкритого шахового тренера для дітей «Гамбитик» (<a href="https://github.com/artemiimillier/gambitik" target="_blank" rel="noopener" style="color:#3f6fe0">github.com/artemiimillier/gambitik</a>): хвалимо за справу, помилку пояснюємо правилом, хід показуємо підсвіткою. Наступні блоки використовуватимуть відкриту базу задач Lichess.</p>
+  <section class="skills" aria-labelledby="skH">
+    <h2 id="skH">Що вміє Аріна після шести блоків</h2>
+    <p class="skn">Це мінімальний рівень шахістки-початківиці: знати всі правила і зіграти цілу партію до кінця. Галочка з’являється, коли пройдено блок.</p>
+    <ul id="skills"></ul>
+  </section>
+  <p style="margin-top:22px;font-size:14px;color:var(--soft);font-weight:700">Методика — за мотивами відкритого шахового тренера для дітей «Гамбитик» (<a href="https://github.com/artemiimillier/gambitik" target="_blank" rel="noopener" style="color:#3f6fe0">github.com/artemiimillier/gambitik</a>): хвалимо за справу, помилку пояснюємо правилом, хід показуємо підсвіткою. Задачі — з відкритої бази Lichess (CC0).</p>
 </main>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -106,14 +136,14 @@ const cat=(c,sz)=>svgW(sz,`<path d="M20 44L25 12L46 30Z" fill="${c}"/><path d="M
 const squish=(c,sz)=>svgW(sz,`<circle cx="30" cy="30" r="9" fill="${c}"/><circle cx="70" cy="30" r="9" fill="${c}"/><path d="M14 64C14 36 30 24 50 24C70 24 86 36 86 64C86 82 72 90 50 90C28 90 14 82 14 64Z" fill="${c}"/><ellipse cx="50" cy="74" rx="20" ry="12" fill="#fff" opacity=".45"/><path d="M34 56Q39 50 44 56M56 56Q61 50 66 56" stroke="#2b2340" stroke-width="3.2" fill="none" stroke-linecap="round"/>${BLUSH(63)}${SMILE(62)}`);
 const hero=(c,sz)=>svgW(sz,`<rect x="16" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="73" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="30" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="51" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="28" y="45" width="44" height="32" rx="4" fill="${c[0]}"/><path d="M50 52L53 58L60 59L55 64L56 71L50 67L44 71L45 64L40 59L47 58Z" fill="#fff" opacity=".85"/><rect x="31" y="9" width="38" height="34" rx="5" fill="#f6cfa8"/><rect x="29" y="5" width="42" height="12" rx="4" fill="${c[1]}"/><rect x="58" y="13" width="20" height="6" rx="3" fill="${c[1]}"/><rect x="39" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><rect x="55" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><path d="M43 36Q50 41 57 36" stroke="#2b2340" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
 $("crew").innerHTML=[spider("#8f6bff",96),cat("#ffb36b",96),squish("#ff9ec4",96),hero(["#7b5cff","#ff6fa8"],96)].map(x=>`<span>${x}</span>`).join("");
-$("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=spider("#8f6bff",80);$("a3").innerHTML=squish("#ff9ec4",80);
+$("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=spider("#8f6bff",80);$("a3").innerHTML=squish("#ff9ec4",80);$("a4").innerHTML=cat("#ffb36b",80);$("a5").innerHTML=hero(["#2fb3a3","#ffcf3f"],80);$("a6").innerHTML=spider("#ff7fb0",80);
 /* прогрес з предметів (зберігається на цьому пристрої й синхронізується всередині предмета) */
-for(const n of[1,2,3])try{const b=JSON.parse(localStorage.getItem("chess"+n+"-state")||"null");const d=b&&Array.isArray(b.done)?b.done.length:0;if(d)$("pB"+n).textContent=d>=6?"★ Пройдено":`${d}/6 місій`}catch(e){}
+for(const n of[1,2,3,4,5,6])try{const b=JSON.parse(localStorage.getItem("chess"+n+"-state")||"null");const d=b&&Array.isArray(b.done)?b.done.length:0;if(d)$("pB"+n).textContent=d>=6?"★ Пройдено":`${d}/6 місій`}catch(e){}
 
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"chesslist/",NAVT=ROOT+"nav",ME=newId(),PAGE="chess";
-const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"../blog/",blog1:"../blog/b1/",blog2:"../blog/b2/",chess:"./",chess1:"b1/",chess2:"b2/",chess3:"b3/"};
+const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"../blog/",blog1:"../blog/b1/",blog2:"../blog/b2/",chess:"./",chess1:"b1/",chess2:"b2/",chess3:"b3/",chess4:"b4/",chess5:"b5/",chess6:"b6/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
@@ -123,13 +153,15 @@ const k=peers.size+1;n.innerHTML=k>1?`<b>● Разом: ${k} пристрої �
 $("liveBtn").onclick=()=>{LIVE=!LIVE;try{localStorage.setItem("abetka-live",LIVE?"1":"0")}catch(e){}if(mq&&online)mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()};
 
 /* ---------- замочки: наступний блок відкривається після 6/6 місій попереднього ---------- */
-const LSK={blog1:"blog-state",blog2:"blog2-state",chess1:"chess1-state",chess2:"chess2-state",chess3:"chess3-state"};
-const TOPK={blog1:"blog/state",blog2:"blog2/state",chess1:"chess1/state",chess2:"chess2/state",chess3:"chess3/state"};
+const LSK={blog1:"blog-state",blog2:"blog2-state",chess1:"chess1-state",chess2:"chess2-state",chess3:"chess3-state",chess4:"chess4-state",chess5:"chess5-state",chess6:"chess6-state"};
+const TOPK={blog1:"blog/state",blog2:"blog2/state",chess1:"chess1/state",chess2:"chess2/state",chess3:"chess3/state",chess4:"chess4/state",chess5:"chess5/state",chess6:"chess6/state"};
 const DONE={};for(const k in LSK){try{const x=JSON.parse(localStorage.getItem(LSK[k])||"null");DONE[k]=x&&Array.isArray(x.done)?x.done.length:0}catch(e){DONE[k]=0}}
 let UNL={};try{UNL=JSON.parse(localStorage.getItem("unlock-keys")||"{}")||{}}catch(e){UNL={}}
 const BNUM=k=>k.replace(/\D/g,"");
 function isOpen(a){const need=a.dataset.lock;return !need||DONE[need]>=6||UNL[a.dataset.go]===true}
-function locks(){const locked=[];document.querySelectorAll("[data-lock]").forEach(a=>{const open=isOpen(a);a.classList.toggle("locked",!open);const pr=a.querySelector(".prog");
+const SK=[["Знаю, як ходять усі фігури","chess1",1],["Знаю ціну фігур і не віддаю їх просто так","chess2",2],["Вмію захищатися від шаху трьома способами","chess3",3],["Ставлю мат в один хід","chess3",3],["Відрізняю шах, мат і пат","chess4",4],["Знаю рокіровку, перетворення пішака і взяття на проході","chess4",4],["Починаю партію за трьома золотими правилами і бачу вилки","chess5",5],["Вмію ставити мат двома турами або ферзем","chess6",6],["Зіграла цілу партію до кінця","chess6",6]];
+function skills(){const u=$("skills");if(!u)return;u.innerHTML=SK.map(([t,k,b])=>{const on=(DONE[k]||0)>=6;return`<li class="${on?"on":""}"><i>${on?"✓":b}</i><span>${t}<small>${on?"Пройдено в блоці "+b:"Блок "+b}</small></span></li>`}).join("")}
+function locks(){skills();const locked=[];document.querySelectorAll("[data-lock]").forEach(a=>{const open=isOpen(a);a.classList.toggle("locked",!open);const pr=a.querySelector(".prog");
  if(!open){if(!a.dataset.orig)a.dataset.orig=pr.textContent;pr.textContent=`🔒 Відкриється після Блоку ${BNUM(a.dataset.lock)} (${DONE[a.dataset.lock]||0}/6)`;locked.push(a)}
  else if(a.dataset.orig){pr.textContent=a.dataset.orig;delete a.dataset.orig}});
  const n=$("lockNote");if(n)n.hidden=!locked.length}
@@ -141,7 +173,7 @@ document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>
 $("dadUnlock").onclick=dadUnlock;locks();
 function onMsg(topic,buf,pk){let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
 for(const k in TOPK)if(topic===ROOT+TOPK[k]){const st=d.st;if(st&&Array.isArray(st.done)){DONE[k]=Math.max(DONE[k]||0,Math.min(6,st.done.length));locks()}return}
-if(topic===ROOT+"unlock"){if(d.keys&&typeof d.keys==="object"){for(const k in d.keys)if(d.keys[k]===true&&/^(blog2|chess2|chess3)$/.test(k))UNL[k]=true;try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}locks()}return}
+if(topic===ROOT+"unlock"){if(d.keys&&typeof d.keys==="object"){for(const k in d.keys)if(d.keys[k]===true&&/^(blog2|chess[2-6])$/.test(k))UNL[k]=true;try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}locks()}return}
 if(topic===NAVT){if(!LIVE||(pk&&pk.retain)||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to];return}
 if(topic.startsWith(T+"here/")){const id=topic.slice((T+"here/").length);if(id===ME)return;if(d.live===true)peers.add(id);else peers.delete(id);renderLive()}}
 function connect(i){if(!window.mqtt){renderLive();return}

@@ -2,7 +2,7 @@ const fs=require('fs');const vm=require('vm');
 const ctx={window:{},console,fetch:()=>{},Event:function(){},Map,Set};vm.createContext(ctx);vm.runInContext(fs.readFileSync('/home/claude/site/voice4.js','utf8'),ctx);
 const V=ctx.window.V4;
 const st=JSON.parse(fs.readFileSync('v4_static.json','utf8'));const ab2=JSON.parse(fs.readFileSync('v4_ab2keys.json','utf8'));
-const old=Object.keys(JSON.parse(fs.readFileSync('/home/claude/site/audio/voice.json','utf8')));
+const old=JSON.parse(fs.readFileSync('/home/claude/work/v4_abetka1_keys.json','utf8'));
 const PRAISE=["Молодець, Аріно!","Чудово, Аріно!","Розумниця!","Супер!"];
 const COMMON=[...PRAISE,"Привіт, Аріно! Обирай місію на мапі.","Усі картки розкладено!","Місію виконано!","Історія склалася!","Перемога!"];
 const NAMES=["Пушок","Зефірка","Ґудзик","Мурчик","Бублик","Кнопка","Ягідка","Хмаринка","Макс","Ліза","Сонечко","Шоколадка"];
@@ -10,9 +10,9 @@ const TRAITS=["любить пригоди","любить жартувати","�
 const extra={abetka1:[],abetka2:ab2.map(k=>({t:k,slow:1})),
  blog1:["Привіт, друзі!","Всім привіт!","Привіт-привіт!","Мене звати Аріна.",...["мої іграшки-сквіші","котиків","павучків","мої ігри","мої іграшки"].map(f=>`Сьогодні я покажу ${f}!`)],
  blog2:["Увесь фільм знято!","Сцену знято!","Наступного разу вийде ще краще!","Це мої герої!",...NAMES.map(n=>n+" готовий до зйомки!"),...NAMES.flatMap(n=>TRAITS.map(t=>`Це ${n} — ${t}.`))],
- chess1:[],chess2:[],chess3:[]};
+ chess1:[],chess2:[],chess3:[],chess4:[],chess5:[],chess6:[]};
 const out={};const all=new Map();
-for(const page of ["abetka1","abetka2","blog1","blog2","chess1","chess2","chess3"]){
+for(const page of ["abetka1","abetka2","blog1","blog2","chess1","chess2","chess3","chess4","chess5","chess6"]){
  const items=[];
  if(page==="abetka1")old.forEach(k=>items.push({t:k,slow:1}));
  (st[page]||[]).forEach(t=>items.push({t}));COMMON.forEach(t=>items.push({t}));extra[page].forEach(x=>items.push(typeof x==="string"?{t:x}:x));

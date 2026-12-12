@@ -119,7 +119,7 @@ try{const b=JSON.parse(localStorage.getItem("blog2-state")||"null");const d=b&&A
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"bloglist/",NAVT=ROOT+"nav",ME=newId(),PAGE="blog";
-const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"./",blog1:"b1/",blog2:"b2/",chess:"../chess/",chess1:"../chess/b1/",chess2:"../chess/b2/",chess3:"../chess/b3/"};
+const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"./",blog1:"b1/",blog2:"b2/",chess:"../chess/",chess1:"../chess/b1/",chess2:"../chess/b2/",chess3:"../chess/b3/",chess4:"../chess/b4/",chess5:"../chess/b5/",chess6:"../chess/b6/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
@@ -147,7 +147,7 @@ document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>
 $("dadUnlock").onclick=dadUnlock;locks();
 function onMsg(topic,buf,pk){let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
 for(const k in TOPK)if(topic===ROOT+TOPK[k]){const st=d.st;if(st&&Array.isArray(st.done)){DONE[k]=Math.max(DONE[k]||0,Math.min(6,st.done.length));locks()}return}
-if(topic===ROOT+"unlock"){if(d.keys&&typeof d.keys==="object"){for(const k in d.keys)if(d.keys[k]===true&&/^(blog2|chess2|chess3)$/.test(k))UNL[k]=true;try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}locks()}return}
+if(topic===ROOT+"unlock"){if(d.keys&&typeof d.keys==="object"){for(const k in d.keys)if(d.keys[k]===true&&/^(blog2|chess[2-6])$/.test(k))UNL[k]=true;try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}locks()}return}
 if(topic===NAVT){if(!LIVE||(pk&&pk.retain)||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to];return}
 if(topic.startsWith(T+"here/")){const id=topic.slice((T+"here/").length);if(id===ME)return;if(d.live===true)peers.add(id);else peers.delete(id);renderLive()}}
 function connect(i){if(!window.mqtt){renderLive();return}
