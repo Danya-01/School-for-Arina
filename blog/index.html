@@ -38,6 +38,13 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
 .subj .t{font:800 27px/1.1 Rubik,sans-serif}
 .subj .d{color:var(--soft);font-weight:700;font-size:16px}
 .subj .prog{margin-top:auto;font-weight:800;font-size:15px;color:var(--sunInk);background:var(--lav);border-radius:999px;padding:6px 14px;align-self:flex-start}
+.subj.locked{opacity:.75;filter:saturate(.6)}
+.subj.locked .prog{background:#fff1c9;color:#6b5320}
+.lockNote{margin-top:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700;color:var(--soft);font-size:15px}
+.lockNote[hidden]{display:none}
+.lockNote button{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 2px 0 var(--line);font-weight:800;color:var(--sunInk)}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .subj.soon{opacity:.6;cursor:default;box-shadow:0 3px 0 var(--line)}
 .subj.soon:hover{transform:none}
 .subj.soon .prog{background:#f3eef8;color:var(--soft)}
@@ -67,7 +74,7 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
       <span class="d">Хто такий блогер, секретики, світло й кадр, історія з трьох кроків.</span>
       <span class="prog" id="pB1">Почати ▶</span>
     </a>
-    <a class="subj c1" href="b2/" data-go="blog2">
+    <a class="subj c1" href="b2/" data-go="blog2" data-lock="blog1">
       <div class="art" aria-hidden="true"><span id="a2"></span><span style="font-size:48px">🎥</span></div>
       <span class="t">Блок 2 · «Я — режисерка»</span>
       <span class="d">Герої, розкадровка, великий і загальний план, голоси, власний фільм.</span>
@@ -86,6 +93,7 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
       <span class="prog">Скоро 🔒</span>
     </div>
   </div>
+  <div class="lockNote" id="lockNote" hidden>🔒 Наступний блок відкриється, коли Аріна пройде всі 6 місій попереднього. <button id="dadUnlock">Відкрити зараз (для тата)</button></div>
 </main>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -111,7 +119,7 @@ try{const b=JSON.parse(localStorage.getItem("blog2-state")||"null");const d=b&&A
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"bloglist/",NAVT=ROOT+"nav",ME=newId(),PAGE="blog";
-const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"./",blog1:"b1/",blog2:"b2/",chess:"../chess/",chess1:"../chess/b1/"};
+const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"./",blog1:"b1/",blog2:"b2/",chess:"../chess/",chess1:"../chess/b1/",chess2:"../chess/b2/",chess3:"../chess/b3/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
@@ -119,14 +127,32 @@ function renderLive(){const b=$("liveBtn");b.setAttribute("aria-pressed",LIVE);b
 if(!LIVE){n.textContent="";return}if(!online){n.textContent=window.mqtt?"Підключаюсь до зв’язку…":"";return}
 const k=peers.size+1;n.innerHTML=k>1?`<b>● Разом: ${k} пристрої на зв’язку.</b> Коли хтось відкриває заняття, інший пристрій переходить туди ж.`:"Разом увімкнено. Коли Аріна відкриє сайт на планшеті, ви займатиметесь разом."}
 $("liveBtn").onclick=()=>{LIVE=!LIVE;try{localStorage.setItem("abetka-live",LIVE?"1":"0")}catch(e){}if(mq&&online)mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()};
+
+/* ---------- замочки: наступний блок відкривається після 6/6 місій попереднього ---------- */
+const LSK={blog1:"blog-state",blog2:"blog2-state",chess1:"chess1-state",chess2:"chess2-state",chess3:"chess3-state"};
+const TOPK={blog1:"blog/state",blog2:"blog2/state",chess1:"chess1/state",chess2:"chess2/state",chess3:"chess3/state"};
+const DONE={};for(const k in LSK){try{const x=JSON.parse(localStorage.getItem(LSK[k])||"null");DONE[k]=x&&Array.isArray(x.done)?x.done.length:0}catch(e){DONE[k]=0}}
+let UNL={};try{UNL=JSON.parse(localStorage.getItem("unlock-keys")||"{}")||{}}catch(e){UNL={}}
+const BNUM=k=>k.replace(/\D/g,"");
+function isOpen(a){const need=a.dataset.lock;return !need||DONE[need]>=6||UNL[a.dataset.go]===true}
+function locks(){const locked=[];document.querySelectorAll("[data-lock]").forEach(a=>{const open=isOpen(a);a.classList.toggle("locked",!open);const pr=a.querySelector(".prog");
+ if(!open){if(!a.dataset.orig)a.dataset.orig=pr.textContent;pr.textContent=`🔒 Відкриється після Блоку ${BNUM(a.dataset.lock)} (${DONE[a.dataset.lock]||0}/6)`;locked.push(a)}
+ else if(a.dataset.orig){pr.textContent=a.dataset.orig;delete a.dataset.orig}});
+ const n=$("lockNote");if(n)n.hidden=!locked.length}
+function dadUnlock(){const ans=prompt("Для тата: щоб відкрити наступний блок зараз, дайте відповідь — скільки буде 7 × 8?");if(ans==null)return;if(String(ans).trim()!=="56"){alert("Відповідь неправильна — блок залишається закритим.");return}
+ {const a=document.querySelector("[data-lock].locked");if(a)UNL[a.dataset.go]=true}try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}
+ if(mq&&online)try{mq.publish(ROOT+"unlock",JSON.stringify({from:ME,keys:UNL}),{qos:0,retain:true})}catch(e){}locks()}
 function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
-document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();if(a.classList.contains("locked")){a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");return}goPage(a.dataset.go)}));
+$("dadUnlock").onclick=dadUnlock;locks();
 function onMsg(topic,buf,pk){let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
+for(const k in TOPK)if(topic===ROOT+TOPK[k]){const st=d.st;if(st&&Array.isArray(st.done)){DONE[k]=Math.max(DONE[k]||0,Math.min(6,st.done.length));locks()}return}
+if(topic===ROOT+"unlock"){if(d.keys&&typeof d.keys==="object"){for(const k in d.keys)if(d.keys[k]===true&&/^(blog2|chess2|chess3)$/.test(k))UNL[k]=true;try{localStorage.setItem("unlock-keys",JSON.stringify(UNL))}catch(e){}locks()}return}
 if(topic===NAVT){if(!LIVE||(pk&&pk.retain)||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to];return}
 if(topic.startsWith(T+"here/")){const id=topic.slice((T+"here/").length);if(id===ME)return;if(d.live===true)peers.add(id);else peers.delete(id);renderLive()}}
 function connect(i){if(!window.mqtt){renderLive();return}
 try{mq=mqtt.connect(BROKERS[i%BROKERS.length],{clientId:"bloglist-"+ME,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,will:{topic:T+"here/"+ME,payload:"",qos:0,retain:true}})}catch(e){return setTimeout(()=>connect(i+1),2000)}
-let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe([T+"here/+",NAVT]);mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()});
+let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe([T+"here/+",NAVT,ROOT+"unlock",...Object.values(TOPK).map(t=>ROOT+t)]);mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()});
 mq.on("message",onMsg);mq.on("close",()=>{online=false;renderLive()});mq.on("error",()=>{});
 setTimeout(()=>{if(!ever){try{mq.end(true)}catch(e){}connect(i+1)}},9000)}
 addEventListener("pagehide",()=>{if(mq&&online)try{mq.publish(T+"here/"+ME,"",{retain:true})}catch(e){}});

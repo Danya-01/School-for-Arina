@@ -76,7 +76,7 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
     <a class="subj c4" href="chess/" data-go="chess">
       <div class="art" aria-hidden="true"><span style="font-size:60px;color:#4a2a6b">♞&#xFE0E;</span><span id="a5"></span></div>
       <span class="t">Шахи</span>
-      <span class="d">Як ходять фігури, перші задачі й гра з татом на відстані.</span>
+      <span class="d">Як ходять фігури, зіркове око, шах і мат, гра з татом на відстані.</span>
       <span class="prog" id="pChess">Почати ▶</span>
     </a>
     <div class="subj soon c3" aria-disabled="true">
@@ -112,14 +112,14 @@ $("crew").innerHTML=[spider("#8f6bff",96),cat("#ffb36b",96),squish("#ff9ec4",96)
 $("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=hero(["#2fb3a3","#ffcf3f"],86);$("a3").innerHTML=spider("#43c59e",80);$("a4").innerHTML=squish("#b39dff",80);$("a5").innerHTML=spider("#ff7fb0",78);
 {const h=new Date().getHours();$("hello").textContent=(h<5?"Добраніч":h<12?"Доброго ранку":h<18?"Привіт":"Добрий вечір")+", Аріно! Обирай, чим займемось сьогодні."}
 /* прогрес з предметів (зберігається на цьому пристрої й синхронізується всередині предмета) */
-try{const c=JSON.parse(localStorage.getItem("chess1-state")||"null");const d=c&&Array.isArray(c.done)?c.done.length:0;if(d)$("pChess").textContent=`Блок 1 · ${d}/6 місій`}catch(e){}
+try{for(const n of[3,2,1]){const c=JSON.parse(localStorage.getItem("chess"+n+"-state")||"null");const d=c&&Array.isArray(c.done)?c.done.length:0;if(d){$("pChess").textContent=`Блок ${n} · ${d}/6 місій`;break}}}catch(e){}
 try{const a=JSON.parse(localStorage.getItem("abetka-state")||"null"),a2=JSON.parse(localStorage.getItem("abetka2-state")||"null");const d2=a2&&Array.isArray(a2.done)?a2.done.length:0;if(d2)$("pAbetka").textContent=`Блок 2 · ${d2}/6 місій`;else if(a&&(a.stars||0)>0)$("pAbetka").textContent=`⭐ ${a.stars} зірочок · ${(a.stickers||[]).length} наліпок`}catch(e){}
 try{const b1=JSON.parse(localStorage.getItem("blog-state")||"null"),b2=JSON.parse(localStorage.getItem("blog2-state")||"null");const d1=b1&&Array.isArray(b1.done)?b1.done.length:0,d2=b2&&Array.isArray(b2.done)?b2.done.length:0;if(d1||d2)$("pBlog").textContent=d2?`Блок 2 · ${d2}/6 місій`:`Блок 1 · ${d1}/6 місій`}catch(e){}
 
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"hub/",NAVT=ROOT+"nav",ME=newId(),PAGE="hub";
-const NAVP={hub:"./",abetka:"abetka/",abetka1:"abetka/b1/",abetka2:"abetka/b2/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/",chess:"chess/",chess1:"chess/b1/"};
+const NAVP={hub:"./",abetka:"abetka/",abetka1:"abetka/b1/",abetka2:"abetka/b2/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/",chess:"chess/",chess1:"chess/b1/",chess2:"chess/b2/",chess3:"chess/b3/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
