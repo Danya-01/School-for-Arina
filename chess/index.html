@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шахи · Блоки</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Nunito:wght@500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Головна: вибір заняття. Кожен предмет — окрема папка (abetka/, blog/, далі math/ …). */
+:root{color-scheme:light;--bg:#fbf5ff;--card:#fff;--ink:#2b2340;--soft:#7a6f93;--sunInk:#4a2a6b;--ok:#22a565;--line:#f0e4f7;--lav:#efe6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(circle,#efe2fb 1.6px,transparent 1.8px) 0 0/24px 24px;color:var(--ink);font:18px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.top{position:relative;overflow:hidden;background:linear-gradient(120deg,#ffe0f0 0%,#efe3ff 55%,#dff4ff 100%);color:var(--sunInk);padding:28px max(4vw,16px) 26px;text-align:center}
+h1{font:800 clamp(34px,6vw,58px)/1.05 Rubik,sans-serif;margin:0;letter-spacing:-.02em}
+h1 .sign{display:block;font:700 clamp(26px,4vw,38px)/1.1 Caveat,cursive;margin-top:6px}
+.crew{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.crew span{animation:bob 2.4s ease-in-out infinite}
+.crew span:nth-child(2){animation-delay:.3s}.crew span:nth-child(3){animation-delay:.6s}.crew span:nth-child(4){animation-delay:.9s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.hello{font-weight:800;font-size:20px;margin:10px 0 0;opacity:.85}
+.tools{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.pill{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:800;font-size:15px;min-height:44px;color:var(--sunInk)}
+.pill[aria-pressed=true]{background:var(--ok);color:#fff}
+.note{max-width:1100px;margin:12px auto 0;padding:0 max(4vw,16px);font-weight:700;color:var(--soft);font-size:15px;text-align:center}
+.note:empty{display:none}
+.note b{color:var(--ok)}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.subj{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:30px;padding:22px;box-shadow:0 5px 0 var(--line),0 14px 30px -20px rgba(60,20,90,.35);min-height:250px;transition:transform .15s}
+.subj:hover{transform:translateY(-3px)}
+.subj:active{transform:translateY(2px)}
+.subj .art{height:120px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:4px;font:800 54px Rubik,sans-serif}
+.subj .t{font:800 27px/1.1 Rubik,sans-serif}
+.subj .d{color:var(--soft);font-weight:700;font-size:16px}
+.subj .prog{margin-top:auto;font-weight:800;font-size:15px;color:var(--sunInk);background:var(--lav);border-radius:999px;padding:6px 14px;align-self:flex-start}
+.subj.soon{opacity:.6;cursor:default;box-shadow:0 3px 0 var(--line)}
+.subj.soon:hover{transform:none}
+.subj.soon .prog{background:#f3eef8;color:var(--soft)}
+.c1 .art{background:linear-gradient(135deg,#ffe3ec,#fff0d6)}
+.c2 .art{background:linear-gradient(135deg,#e6ddff,#dff4ff)}
+.c3 .art{background:linear-gradient(135deg,#dff7ec,#e6f3ff)}
+.c4 .art{background:linear-gradient(135deg,#fff3c9,#ffe3f1)}
+.v{color:#e5486b}.c{color:#3f6fe0}
+@media (prefers-reduced-motion:reduce){.crew span{animation:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="crew" id="crew"></div>
+  <h1>Шахи <span class="sign">від першого ходу до першої перемоги</span></h1>
+  <p class="hello" id="hello">Кожен блок — одне заняття на 45 хвилин.</p>
+  <div class="tools"><a class="pill" href="../" data-go="hub" style="display:inline-flex;align-items:center">🏠 Школа</a><button class="pill" id="liveBtn" aria-pressed="true">Разом онлайн ✓</button></div>
+</header>
+<p class="note" id="liveNote" role="status"></p>
+
+<main>
+  <h2>Блоки шахів</h2>
+  <div class="subjects">
+    <a class="subj c1" href="b1/" data-go="chess1">
+      <div class="art" aria-hidden="true"><span style="font-size:58px;color:#4a2a6b">♚&#xFE0E;♞&#xFE0E;</span><span id="a1"></span></div>
+      <span class="t">Блок 1 · «Знайомство з шахами»</span>
+      <span class="d">Дошка, як ходить кожна фігура, пішак, перша гра пішаками з татом.</span>
+      <span class="prog" id="pB1">Почати ▶</span>
+    </a>
+    <div class="subj soon c2" aria-disabled="true">
+      <div class="art" aria-hidden="true"><span id="a2"></span><span style="font-size:46px">🎯</span></div>
+      <span class="t">Блок 2 · «Зіркове око»</span>
+      <span class="d">Хто на кого нападає, забираємо «безкоштовну» фігуру, ціна фігур.</span>
+      <span class="prog">Скоро 🔒</span>
+    </div>
+    <div class="subj soon c3" aria-disabled="true">
+      <div class="art" aria-hidden="true"><span id="a3"></span><span style="font-size:46px">♛&#xFE0E;</span></div>
+      <span class="t">Блок 3 · «Шах і мат»</span>
+      <span class="d">Шах, мат в один хід, перші задачі з Lichess.</span>
+      <span class="prog">Скоро 🔒</span>
+    </div>
+  </div>
+  <p style="margin-top:22px;font-size:14px;color:var(--soft);font-weight:700">Методика — за мотивами відкритого шахового тренера для дітей «Гамбитик» (<a href="https://github.com/artemiimillier/gambitik" target="_blank" rel="noopener" style="color:#3f6fe0">github.com/artemiimillier/gambitik</a>): хвалимо за справу, помилку пояснюємо правилом, хід показуємо підсвіткою. Наступні блоки використовуватимуть відкриту базу задач Lichess.</p>
+</main>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const newId=()=>Math.random().toString(36).slice(2,10);
+/* персонажі */
+const EYES=y=>`<circle cx="40" cy="${y}" r="8.5" fill="#fff"/><circle cx="60" cy="${y}" r="8.5" fill="#fff"/><circle cx="41" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="61" cy="${y+2}" r="4.6" fill="#2b2340"/><circle cx="43" cy="${y}" r="1.7" fill="#fff"/><circle cx="63" cy="${y}" r="1.7" fill="#fff"/>`;
+const BLUSH=y=>`<ellipse cx="31" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/><ellipse cx="69" cy="${y}" rx="5.5" ry="3.2" fill="#ff8fbb" opacity=".7"/>`;
+const SMILE=y=>`<path d="M44 ${y} Q50 ${y+6} 56 ${y}" stroke="#2b2340" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const svgW=(sz,inner)=>`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" aria-hidden="true">${inner}</svg>`;
+const spider=(c,sz)=>svgW(sz,`<g stroke="#3b2d55" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M30 54Q14 42 6 50"/><path d="M30 62Q12 60 5 70"/><path d="M33 70Q19 78 15 90"/><path d="M36 46Q24 30 14 32"/><path d="M70 54Q86 42 94 50"/><path d="M70 62Q88 60 95 70"/><path d="M67 70Q81 78 85 90"/><path d="M64 46Q76 30 86 32"/></g><ellipse cx="50" cy="60" rx="27" ry="25" fill="${c}"/>${EYES(55)}${BLUSH(68)}${SMILE(69)}`);
+const cat=(c,sz)=>svgW(sz,`<path d="M20 44L25 12L46 30Z" fill="${c}"/><path d="M80 44L75 12L54 30Z" fill="${c}"/><path d="M27 36L28 21L39 30Z" fill="#ffc2d9"/><path d="M73 36L72 21L61 30Z" fill="#ffc2d9"/><ellipse cx="50" cy="58" rx="35" ry="30" fill="${c}"/><ellipse cx="38" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><ellipse cx="62" cy="55" rx="5.5" ry="7.5" fill="#2b2340"/><circle cx="40" cy="52" r="2" fill="#fff"/><circle cx="64" cy="52" r="2" fill="#fff"/><path d="M47 64L53 64L50 68Z" fill="#ff7aa8"/><path d="M50 68Q46 74 41 70M50 68Q54 74 59 70" stroke="#2b2340" stroke-width="2.5" fill="none" stroke-linecap="round"/>${BLUSH(66)}`);
+const squish=(c,sz)=>svgW(sz,`<circle cx="30" cy="30" r="9" fill="${c}"/><circle cx="70" cy="30" r="9" fill="${c}"/><path d="M14 64C14 36 30 24 50 24C70 24 86 36 86 64C86 82 72 90 50 90C28 90 14 82 14 64Z" fill="${c}"/><ellipse cx="50" cy="74" rx="20" ry="12" fill="#fff" opacity=".45"/><path d="M34 56Q39 50 44 56M56 56Q61 50 66 56" stroke="#2b2340" stroke-width="3.2" fill="none" stroke-linecap="round"/>${BLUSH(63)}${SMILE(62)}`);
+const hero=(c,sz)=>svgW(sz,`<rect x="16" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="73" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="30" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="51" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="28" y="45" width="44" height="32" rx="4" fill="${c[0]}"/><path d="M50 52L53 58L60 59L55 64L56 71L50 67L44 71L45 64L40 59L47 58Z" fill="#fff" opacity=".85"/><rect x="31" y="9" width="38" height="34" rx="5" fill="#f6cfa8"/><rect x="29" y="5" width="42" height="12" rx="4" fill="${c[1]}"/><rect x="58" y="13" width="20" height="6" rx="3" fill="${c[1]}"/><rect x="39" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><rect x="55" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><path d="M43 36Q50 41 57 36" stroke="#2b2340" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
+$("crew").innerHTML=[spider("#8f6bff",96),cat("#ffb36b",96),squish("#ff9ec4",96),hero(["#7b5cff","#ff6fa8"],96)].map(x=>`<span>${x}</span>`).join("");
+$("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=spider("#8f6bff",80);$("a3").innerHTML=squish("#ff9ec4",80);
+/* прогрес з предметів (зберігається на цьому пристрої й синхронізується всередині предмета) */
+try{const b=JSON.parse(localStorage.getItem("chess1-state")||"null");const d=b&&Array.isArray(b.done)?b.done.length:0;if(d)$("pB1").textContent=d>=6?"★ Пройдено":`${d}/6 місій`}catch(e){}
+
+/* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
+const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
+const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"chesslist/",NAVT=ROOT+"nav",ME=newId(),PAGE="chess";
+const NAVP={hub:"../",abetka:"../abetka/",abetka1:"../abetka/b1/",abetka2:"../abetka/b2/",blog:"../blog/",blog1:"../blog/b1/",blog2:"../blog/b2/",chess:"./",chess1:"b1/"};
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let LIVE=true,mq=null,online=false,peers=new Set();
+try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}
+function renderLive(){const b=$("liveBtn");b.setAttribute("aria-pressed",LIVE);b.textContent=LIVE?"Разом онлайн ✓":"Разом онлайн";const n=$("liveNote");
+if(!LIVE){n.textContent="";return}if(!online){n.textContent=window.mqtt?"Підключаюсь до зв’язку…":"";return}
+const k=peers.size+1;n.innerHTML=k>1?`<b>● Разом: ${k} пристрої на зв’язку.</b> Коли хтось відкриває заняття, інший пристрій переходить туди ж.`:"Разом увімкнено. Коли Аріна відкриє сайт на планшеті, ви займатиметесь разом."}
+$("liveBtn").onclick=()=>{LIVE=!LIVE;try{localStorage.setItem("abetka-live",LIVE?"1":"0")}catch(e){}if(mq&&online)mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()};
+function goPage(to){if(mq&&online&&LIVE)try{mq.publish(NAVT,JSON.stringify({to,from:ME}),{qos:0,retain:false})}catch(e){}setTimeout(()=>location.href=NAVP[to],150)}
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();goPage(a.dataset.go)}));
+function onMsg(topic,buf,pk){let d;try{const x=new TextDecoder().decode(buf);d=x?JSON.parse(x):{}}catch(e){return}if(!d||typeof d!=="object")return;
+if(topic===NAVT){if(!LIVE||(pk&&pk.retain)||d.from===ME||!NAVP[d.to]||d.to===PAGE)return;location.href=NAVP[d.to];return}
+if(topic.startsWith(T+"here/")){const id=topic.slice((T+"here/").length);if(id===ME)return;if(d.live===true)peers.add(id);else peers.delete(id);renderLive()}}
+function connect(i){if(!window.mqtt){renderLive();return}
+try{mq=mqtt.connect(BROKERS[i%BROKERS.length],{clientId:"chesslist-"+ME,clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,will:{topic:T+"here/"+ME,payload:"",qos:0,retain:true}})}catch(e){return setTimeout(()=>connect(i+1),2000)}
+let ever=false;mq.on("connect",()=>{ever=true;online=true;mq.subscribe([T+"here/+",NAVT]);mq.publish(T+"here/"+ME,JSON.stringify({live:LIVE}),{retain:true});renderLive()});
+mq.on("message",onMsg);mq.on("close",()=>{online=false;renderLive()});mq.on("error",()=>{});
+setTimeout(()=>{if(!ever){try{mq.end(true)}catch(e){}connect(i+1)}},9000)}
+addEventListener("pagehide",()=>{if(mq&&online)try{mq.publish(T+"here/"+ME,"",{retain:true})}catch(e){}});
+renderLive();connect(0);
+}
+</script>
+</body>
+</html>

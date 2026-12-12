@@ -73,6 +73,12 @@ h2{font:800 26px Rubik,sans-serif;margin:0 0 14px;color:var(--sunInk)}
       <span class="d">Вчимося знімати свої відео з іграшками: світло, кадр, історія, безпека.</span>
       <span class="prog" id="pBlog">Почати ▶</span>
     </a>
+    <a class="subj c4" href="chess/" data-go="chess">
+      <div class="art" aria-hidden="true"><span style="font-size:60px;color:#4a2a6b">♞&#xFE0E;</span><span id="a5"></span></div>
+      <span class="t">Шахи</span>
+      <span class="d">Як ходять фігури, перші задачі й гра з татом на відстані.</span>
+      <span class="prog" id="pChess">Почати ▶</span>
+    </a>
     <div class="subj soon c3" aria-disabled="true">
       <div class="art" aria-hidden="true"><span id="a3"></span><span style="font-size:46px">1+2</span></div>
       <span class="t">Математика</span>
@@ -103,16 +109,17 @@ const cat=(c,sz)=>svgW(sz,`<path d="M20 44L25 12L46 30Z" fill="${c}"/><path d="M
 const squish=(c,sz)=>svgW(sz,`<circle cx="30" cy="30" r="9" fill="${c}"/><circle cx="70" cy="30" r="9" fill="${c}"/><path d="M14 64C14 36 30 24 50 24C70 24 86 36 86 64C86 82 72 90 50 90C28 90 14 82 14 64Z" fill="${c}"/><ellipse cx="50" cy="74" rx="20" ry="12" fill="#fff" opacity=".45"/><path d="M34 56Q39 50 44 56M56 56Q61 50 66 56" stroke="#2b2340" stroke-width="3.2" fill="none" stroke-linecap="round"/>${BLUSH(63)}${SMILE(62)}`);
 const hero=(c,sz)=>svgW(sz,`<rect x="16" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="73" y="46" width="11" height="26" rx="3" fill="${c[0]}"/><rect x="30" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="51" y="76" width="19" height="20" rx="2" fill="#4b4f6b"/><rect x="28" y="45" width="44" height="32" rx="4" fill="${c[0]}"/><path d="M50 52L53 58L60 59L55 64L56 71L50 67L44 71L45 64L40 59L47 58Z" fill="#fff" opacity=".85"/><rect x="31" y="9" width="38" height="34" rx="5" fill="#f6cfa8"/><rect x="29" y="5" width="42" height="12" rx="4" fill="${c[1]}"/><rect x="58" y="13" width="20" height="6" rx="3" fill="${c[1]}"/><rect x="39" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><rect x="55" y="24" width="6" height="8" rx="1.5" fill="#2b2340"/><path d="M43 36Q50 41 57 36" stroke="#2b2340" stroke-width="2.8" fill="none" stroke-linecap="round"/>`);
 $("crew").innerHTML=[spider("#8f6bff",96),cat("#ffb36b",96),squish("#ff9ec4",96),hero(["#7b5cff","#ff6fa8"],96)].map(x=>`<span>${x}</span>`).join("");
-$("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=hero(["#2fb3a3","#ffcf3f"],86);$("a3").innerHTML=spider("#43c59e",80);$("a4").innerHTML=squish("#b39dff",80);
+$("a1").innerHTML=cat("#ffb36b",80);$("a2").innerHTML=hero(["#2fb3a3","#ffcf3f"],86);$("a3").innerHTML=spider("#43c59e",80);$("a4").innerHTML=squish("#b39dff",80);$("a5").innerHTML=spider("#ff7fb0",78);
 {const h=new Date().getHours();$("hello").textContent=(h<5?"Добраніч":h<12?"Доброго ранку":h<18?"Привіт":"Добрий вечір")+", Аріно! Обирай, чим займемось сьогодні."}
 /* прогрес з предметів (зберігається на цьому пристрої й синхронізується всередині предмета) */
+try{const c=JSON.parse(localStorage.getItem("chess1-state")||"null");const d=c&&Array.isArray(c.done)?c.done.length:0;if(d)$("pChess").textContent=`Блок 1 · ${d}/6 місій`}catch(e){}
 try{const a=JSON.parse(localStorage.getItem("abetka-state")||"null"),a2=JSON.parse(localStorage.getItem("abetka2-state")||"null");const d2=a2&&Array.isArray(a2.done)?a2.done.length:0;if(d2)$("pAbetka").textContent=`Блок 2 · ${d2}/6 місій`;else if(a&&(a.stars||0)>0)$("pAbetka").textContent=`⭐ ${a.stars} зірочок · ${(a.stickers||[]).length} наліпок`}catch(e){}
 try{const b1=JSON.parse(localStorage.getItem("blog-state")||"null"),b2=JSON.parse(localStorage.getItem("blog2-state")||"null");const d1=b1&&Array.isArray(b1.done)?b1.done.length:0,d2=b2&&Array.isArray(b2.done)?b2.done.length:0;if(d1||d2)$("pBlog").textContent=d2?`Блок 2 · ${d2}/6 місій`:`Блок 1 · ${d1}/6 місій`}catch(e){}
 
 /* ---------- Разом онлайн: коли тато відкриває заняття, планшет Аріни переходить туди ж ---------- */
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const ROOT="abetka-pryhoda/"+KEY+"/",T=ROOT+"hub/",NAVT=ROOT+"nav",ME=newId(),PAGE="hub";
-const NAVP={hub:"./",abetka:"abetka/",abetka1:"abetka/b1/",abetka2:"abetka/b2/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/"};
+const NAVP={hub:"./",abetka:"abetka/",abetka1:"abetka/b1/",abetka2:"abetka/b2/",blog:"blog/",blog1:"blog/b1/",blog2:"blog/b2/",chess:"chess/",chess1:"chess/b1/"};
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 let LIVE=true,mq=null,online=false,peers=new Set();
 try{LIVE=localStorage.getItem("abetka-live")!=="0"}catch(e){}

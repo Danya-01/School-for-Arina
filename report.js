@@ -4,7 +4,7 @@
 (function(){
 const KEY=((new URLSearchParams(location.search).get("k")||"").replace(/[^a-z0-9-]/gi,"").slice(0,32))||"arina-k7q3m9x2";
 const TOPIC="abetka-pryhoda/"+KEY+"/lessonlog",ME=Math.random().toString(36).slice(2,10),SK="lesson-log";
-const PAGES={abetka1:"Абетка · Блок 1",abetka2:"Абетка · Блок 2",blog1:"Школа блогера · Блок 1",blog2:"Школа блогера · Блок 2"};
+const PAGES={abetka1:"Абетка · Блок 1",abetka2:"Абетка · Блок 2",blog1:"Школа блогера · Блок 1",blog2:"Школа блогера · Блок 2",chess1:"Шахи · Блок 1"};
 const KINDS=["start","done","ok","err","again","hint","help","note"];
 let LOG=[];try{LOG=JSON.parse(localStorage.getItem(SK)||"[]");if(!Array.isArray(LOG))LOG=[]}catch(e){LOG=[]}
 const str=v=>typeof v==="string"?v.replace(/[<>&"'`]/g,"").slice(0,80):"";
@@ -37,7 +37,7 @@ function report(){const S=session();if(!S.length)return"Поки що немає
  let lastPg="";
  for(const g of order){const E=groups[g],[pg,m]=g.split("|");
   if(pg!==lastPg){out+=`\n■ ${PAGES[pg]}\n`;lastPg=pg}
-  const ok=E.filter(e=>e.k==="ok"),first=ok.filter(e=>!e.x).length,err=E.filter(e=>e.k==="err"),again=E.filter(e=>e.k==="again"),hint=E.filter(e=>e.k==="hint"),help=E.filter(e=>e.k==="help"),done=E.some(e=>e.k==="done"),notes=E.filter(e=>e.k==="note");
+  const ok=E.filter(e=>e.k==="ok"),first=ok.filter(e=>!/після|спроб|підказ/.test(e.x)).length,err=E.filter(e=>e.k==="err"),again=E.filter(e=>e.k==="again"),hint=E.filter(e=>e.k==="hint"),help=E.filter(e=>e.k==="help"),done=E.some(e=>e.k==="done"),notes=E.filter(e=>e.k==="note");
   out+=`• ${m||"—"} — ~${mins(E[E.length-1].ts-E[0].ts)} хв${done?", завершено ✓":""}\n`;
   if(ok.length)out+=`   виконано: ${ok.length}, з першої спроби: ${first} (${Math.round(first/ok.length*100)}%)\n`;
   if(help.length)out+=`   з допомогою: ${help.length} — ${[...new Set(help.map(e=>e.w))].join(", ")}\n`;
